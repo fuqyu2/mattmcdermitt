@@ -4854,7 +4854,7 @@ function m60U(u){const wk=M60.wk,fl=!!wk||m59TitleOn();if(u.uFq)gl.uniform1f(u.u
   gl.uniform4f(u.uGF,0,0,0,0);gl.uniform4f(u.uGF2,0,0,0,0);gl.uniform4f(u.uLq,0,LED.q,0,0);gl.uniform4f(u.uCut,0,0,1,0);gl.uniform4f(u.uCut2,0,0,0,0);gl.uniform4f(u.uVm,0,0,1,-1);gl.uniform4f(u.uOn,0,.3,0,2);gl.uniform4f(u.uDk,0,0,0,0);
   const g=wk.geom;if(g&&u.uWa)gl.uniform4f(u.uWa,g.C[0],g.C[1],g.H[0],g.H[1]);
   const now=performance.now()/1000,C=CON59,lu=C.lead>=0&&C.cubes[C.lead]===wk?(now-C.leadAt)/.9:2,fl0=Math.max(0,1-(now-wk.handAt)/.45);
-  if(u.uWr)gl.uniform4f(u.uWr,Math.PI/2-2*Math.PI*Math.min(lu,1),lu<1?1.4*Math.sin(Math.PI*Math.min(lu,1)):0,.9*fl0*fl0,0);}
+  if(u.uWr)gl.uniform4f(u.uWr,Math.PI/2-2*Math.PI*Math.min(lu,1),lu<1?1.4*Math.sin(Math.PI*Math.min(lu,1)):0,Math.max(.9*fl0*fl0,.035),0);}      // (MASTER_LIGHT66: the cuts never go dark, through 60's own landing light held faint)
 // draw order: the works behind the title, the title, the works in front of it; each work through the title's own drawing
 function m60Work(c,sd){M60.wk=c;M60.fade=1-c.dimL;M60.sc=1;const keep={box:M73.box,pz:SPIN.pz,tw:SPIN.tw,twAt:SPIN.twAt,gm:SPIN.gm,dk:SPIN.dk,dkAt:SPIN.dkAt,dir:SPIN.dir};SPIN.dir=2;
   try{sd();}catch(e){console.error(e);}finally{M60.wk=null;M60.fade=1;M60.sc=2;M73.box=keep.box;SPIN.pz=keep.pz;SPIN.tw=keep.tw;SPIN.twAt=keep.twAt;SPIN.gm=keep.gm;SPIN.dk=keep.dk;SPIN.dkAt=keep.dkAt;SPIN.dir=keep.dir;}}
@@ -4912,6 +4912,10 @@ function m65BgBlack(){const t=SPIN.bgT;if(!t)return false;if(M64.bgClr===t)retur
 function m65NoCopy(){return !!(M60.wk&&CON59.on&&m59Black()&&m65BgBlack());}
 setTimeout(()=>{if(!/[#&]fps\b/.test(location.hash))return;const e=document.createElement('div');e.style.cssText='position:fixed;left:6px;top:6px;z-index:99999;font:600 12px/1.2 monospace;color:#9f9;background:rgba(0,0,0,.55);padding:3px 6px;pointer-events:none';document.body.appendChild(e);
   let last=0,fa=1/60,at=0;const f=t=>{if(last){const d=(t-last)/1000;if(d<.25)fa+=(d-fa)*.08;}last=t;if(t-at>500){at=t;e.textContent=Math.round(1/fa)+' fps';}requestAnimationFrame(f);};requestAnimationFrame(f);},0);
+
+// if the cube's drawing ever fails on a device, say why on screen instead of going black
+setInterval(()=>{try{if(SPIN.ok!==false||M64.failShown)return;M64.failShown=true;let m='';try{m=gl.getProgramInfoLog(pSpin)||'';}catch(e){}if(gl.isContextLost&&gl.isContextLost())m='context lost';
+  const e=document.createElement('div');e.style.cssText='position:fixed;left:6px;bottom:6px;right:6px;z-index:99999;font:11px/1.3 monospace;color:#f99;background:rgba(0,0,0,.7);padding:4px 6px;pointer-events:none;white-space:pre-wrap';e.textContent='cube draw failed: '+(m||'unknown').slice(0,300);document.body.appendChild(e);}catch(e){}},1000);
 
 function writeRows(){
   poolStep();let lo=1e9,hi=-1;const nb=nameAt();
@@ -5489,7 +5493,6 @@ void main(){
     if(uLq.x>.5) pop=texelFetch(uFz,ivec2(int(vF.z+.5),0),0).rgb*(uLf.z*2.2);      // (MATRIX 62: a pop fires whole facets, chosen in the script)
     if(uWr.y>0.){ float a=atan(vPl.y,vPl.x), da=mod(a-uWr.x+3.14159,6.28318)-3.14159; col+=vec3(1.,.97,.92)*(uWr.y*exp(-da*da/.06)*smoothstep(.2,.8,vPl.z)); }      // (MASTER_LIGHT60)
     col+=vec3(.95,.97,1.)*uWr.z;
-    if(uWk.x>.5||uWk.w>.5){ float lq=dot(col,vec3(.3333)), fk=.075*(.45+.55*max(dot(N,normalize(vec3(-.3,.55,.78))),0.)); col+=vec3(.96,.98,1.)*max(fk-lq,0.); }      // (MASTER_LIGHT66)
     col+=uRc.rgb*(uRc.w*.36);      // (MASTER_LIGHT10)
   }
   col*=mix(1.,rsl,.3);      // (MASTER_LIGHT13)
