@@ -4733,7 +4733,7 @@ var CON59={on:false,ph:'',t0:0,tap:[0,0],cubes:[],pick:new Map(),dim:0,yaw:0,pit
 var M59S={nd:false,cmp:0,cmpOn:false};
 var M60={wk:null,fade:1,fl:false,sc:2};
 const C59={lift:1.25,liftDur:.42,wave:.035,glide:1.7,back:1.4,lead:.9,leadSize:.62,titleSize:.30,workSize:.21,titleDelay:.55,turn:2*Math.PI/70,
-  dragYaw:2.0,dragPitch:1.2,pitchMax:.36,follow:.42,glideOn:1.7,levelBack:3.2};
+  dragYaw:1.0,dragPitch:.8,pitchMax:.2,follow:.42,glideOn:1.7,levelBack:3.2};
 function m59E(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
 function m59E5(u){u=Math.max(0,Math.min(1,u));return u*u*u*(u*(u*6-15)+10);}
 function m59Mul(A,B){const C=new Array(9);for(let r=0;r<3;r++)for(let c=0;c<3;c++)C[r*3+c]=A[r*3]*B[c]+A[r*3+1]*B[3+c]+A[r*3+2]*B[6+c];return C;}
@@ -4757,11 +4757,15 @@ function m59Z(t){const C=CON59;if(!C.on)return 0;const now=performance.now()/100
   if(c.home)return 0;
   return C59.lift*TX*m59E((age-c.delay)/C59.liftDur);}
 // --- where the 13 hang: the title in the middle, two crowns of six above and below it
-function m59Geo(){const m=Math.min(W,H),E=m59Eye(),hxH=TX+1.5*GAP,portrait=H>W;
-  const dT=2*hxH*CAM.kx*E[2]/((portrait?C59.titleSize:.26)*m),Zc=E[2]-dT,c=m59Wld(W/2,H/2,Zc),f=dT/(CAM.kx*E[2]);      // (world per pixel at that depth)
-  const Rx=(portrait?.29:.29)*W*f,Ry=(portrait?.31:.25)*H*f,Rz=Rx*.9,hw=.5*(portrait?C59.workSize:.145)*m*f,O=[];
-  const hs=[.62,-.58,.95,-.92,.5,-.7,.82,-.5,.55,-.86,.74,-.64];
-  for(let i=0;i<12;i++){const a=i/12*2*Math.PI+.3,h=hs[i],cc=Math.sqrt(1-.45*h*h);O.push([Rx*Math.cos(a)*cc,Ry*h,Rz*Math.sin(a)*cc]);}
+// MASTER_LIGHT66: all 12 screens clearly visible at once: six above the title and six below (phone), or six each side (computer),
+// each group 3 across x 2 rows, facing you; nothing ever passes in front of anything else
+function m59Geo(){const m=Math.min(W,H),E=m59Eye(),hxH=TX+1.5*GAP,portrait=H>=W;
+  const g=.2,ts=portrait?.27:.30,wpx=portrait?Math.min(.92*W/(3+2*g),(.92*H-ts*m-2*g*0)/(4+4*g+ts*0)*1):Math.min(.94*W/(6+6*g)-ts*m/(6+6*g)*1,.86*H/(2+g));
+  const w=portrait?Math.min(wpx,(.9*H-ts*m*1.15)/(4+3*g)):wpx,tpx=ts*m;
+  const dT=2*hxH*CAM.kx*E[2]/tpx,Zc=E[2]-dT,c=m59Wld(W/2,H/2,Zc),f=dT/(CAM.kx*E[2]),hw=.5*w*f,O=[],p=w*(1+g);
+  for(let i=0;i<12;i++){const side=i<6?1:-1,k=i%6,col=k%3-1,row=Math.floor(k/3);
+    if(portrait){const y0=side*(tpx/2+g*w+w/2+(row===0?p:0));O.push([col*p*f,(side>0?tpx/2+g*w*1.2+w/2+(1-row)*p:-(tpx/2+g*w*1.2+w/2+row*p))*f,0]);}
+    else{const x=side*(tpx/2+g*w*1.2+w/2+(side>0?col+1:1-col)*p)*f;O.push([x,(row?-.5:.5)*p*f,0]);}}
   return {C:[c[0],c[1],Zc],O,hw,f};}
 function m59Start(x,y){const C=CON59,k=W/Math.max(1,CW),now=performance.now()/1000;m66Push('con');
   C.on=true;C.ph='lift';C.t0=now;C.tap=[x*k,H-y*k];C.pick.clear();C.cubes=[];C.lead=-1;C.openK=-1;C.dim=0;
@@ -4790,10 +4794,11 @@ function m59Step(dt){const C=CON59;if(!C.on)return;const now=performance.now()/1
   for(const t of T)if(C.pick.has(t.i))t.dirty=true;forceDraw=Math.max(forceDraw,1);
   C.dim+=((C.ph==='back'?0:1)-C.dim)*Math.min(1,dt*(C.ph==='back'?2.2:2.4));if(C.ph!=='back'&&age>1.8)C.dim=Math.min(1,C.dim+dt*.5);
   // the turn: slow by itself; a drag sets where it is heading, and it follows softly; let go, it glides on and settles to its slow turn
-  if(!C.drag){C.vy*=Math.exp(-dt/C59.glideOn);C.vp*=Math.exp(-dt/C59.glideOn);C.yawT+=(C59.turn+C.vy)*dt;C.pitchT+=C.vp*dt;C.pitchT*=Math.exp(-dt/C59.levelBack);}
+  if(!C.drag){C.vy*=Math.exp(-dt/C59.glideOn);C.vp*=Math.exp(-dt/C59.glideOn);C.yawT+=C.vy*dt;C.pitchT+=C.vp*dt;C.pitchT*=Math.exp(-dt/C59.levelBack);C.yawT*=Math.exp(-dt/C59.levelBack);}
+  C.yawT=Math.max(-.3,Math.min(.3,C.yawT));
   C.pitchT=Math.max(-C59.pitchMax,Math.min(C59.pitchMax,C.pitchT));
   const kf=1-Math.exp(-dt/C59.follow);C.yaw+=(C.yawT-C.yaw)*kf;C.pitch+=(C.pitchT-C.pitch)*kf;
-  const G=m59Rot(C.yaw,C.pitch);
+  const G=m59Rot(C.yaw+.12*Math.sin(2*Math.PI*now/26)+.05*Math.sin(2*Math.PI*now/41+1),C.pitch+.05*Math.sin(2*Math.PI*now/33+2));
   let allHanded=true,allHome=true;
   C.cubes.forEach((c,ci)=>{const t=c.t;
     if(!c.handed){
