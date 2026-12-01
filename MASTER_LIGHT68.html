@@ -4758,11 +4758,11 @@ function m59Z(t){const C=CON59;if(!C.on)return 0;const now=performance.now()/100
   if(c.landAt>0){const u=m59E((now-c.landAt)/.35);return (c.z0l-c.landBase)*(1-u);}
   if(c.home)return 0;
   return C59.lift*TX*m59E((age-c.delay)/C59.liftDur);}
-// --- MASTER_LIGHT67: 12 cubes loose in water round the title. No grid, no slots: each one drifts on a slow swirling current with a
+// --- MASTER_LIGHT67: 14 cubes loose in water round the title. No grid, no slots: each one drifts on a slow swirling current with a
 // little swim of its own, glances off the others, the title and the edges of the screen with a cushioned push-off, turns a little
 // when it is hit and is eased back to face you by the water. Sizes breathe with the room around them. A finger stirs the water,
 // or carries a cube and throws it. A tap on a cube clears the water round it as it comes forward.
-const N67=12;
+const N67=14;
 const C67={title:0,pack:.36,step:1/120,drag:2.4,cruise:.045,wander:.028,vmin:.015,vmax:.12,rad:.64,cush:.18,cushK:1.6,cushD:7,e:.3,mu:.25,
   w0:1.6,lim:[.35,.35,.14],kick:7,rollKick:10,vYaw:.12,vRoll:.5,breathe:.12,crowdR:2.2,sEase:1.5,bob:.04,
   home:2.4,homeHold:1.1,homeFade:1.2,stirR:.28,stirT:1.2,stirK:3,glRef:.035,glT:.5,tMass:25,tW:1.4,tGive:.04,twinR:3,twinK:.015,
@@ -4772,7 +4772,7 @@ function m67Safe(){if(S67.ins&&S67.insW===W&&S67.insH===H)return S67.ins;let t=0
   try{const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
     document.body.appendChild(d);const cs=getComputedStyle(d);t=parseFloat(cs.paddingTop)||0;r=parseFloat(cs.paddingRight)||0;b=parseFloat(cs.paddingBottom)||0;l=parseFloat(cs.paddingLeft)||0;d.remove();}catch(e){}
   const k=W/Math.max(1,CW);S67.ins=[t*k,r*k,b*k,l*k];S67.insW=W;S67.insH=H;return S67.ins;}
-// the tank (screen px, y up), the title's place and size, and the base size of a cube: 12 cubes take .36 of the open water
+// the tank (screen px, y up), the title's place and size, and the base size of a cube: 14 cubes take .36 of the open water
 function m59Geo(){const m=Math.min(W,H),E=m59Eye(),hxH=TX+1.5*GAP,portrait=H>=W,ts=portrait?.27:.30,tpx=ts*m;
   const dT=2*hxH*CAM.kx*E[2]/tpx,Zc=E[2]-dT,c=m59Wld(W/2,H/2,Zc),f=dT/(CAM.kx*E[2]);
   const I=m67Safe(),mg=.03*m,tank=[I[3]+mg,I[2]+mg,W-I[1]-mg,H-I[0]-mg];
