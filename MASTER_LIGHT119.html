@@ -4675,8 +4675,12 @@ function updateAtlas(dt){
   const put=(n,o)=>{o.fresh=false;o.stale=false;blitSlot(n,o.tex,FLIPV);SOFT.q[n]=1;fresh=true;
     // the clip's own clock: which frame is on the sheet now; a cut listed for that frame moves its cubes
     o.sheetTs=o.ts||0;const nn=TAB.n[n],ix=clipIx(o,nn),C=CUTAT[n];if(C&&ix!==o.lastIx&&C[ix])for(const k of C[ix])cutEvent(k);o.lastIx=ix;};
+  if(ML119.atl&&CON59.on){let any=false;for(const n in USED)if(USED[n]&&n[0]==='m'){any=true;break;}
+    if(any){const lp=clip('loops');WANTV.loops=1;if(!lp.fresh)lp.upload();
+      if(lp.fresh&&nowMs>=lp.due-1){lp.fresh=false;lp.stale=false;for(const n in USED)if(USED[n]&&n[0]==='m'){blitSlot(n,lp.tex,loopStand(+n.slice(1)-1));SOFT.q[n]=1;clip(n).standAt=lp.shown;}fresh=true;ML119.atlN++;}}}
   for(const n in USED){
     if(!USED[n]||n[0]==='e'||n==='blk')continue;
+    if(ML119.atl&&CON59.on&&n[0]==='m')continue;
     const o=clip(n);WANTV[n]=1;
     // a frame sent to the card early waits for its beat (every clip changes picture on the same one); the next frame is only fetched
     // once that one is on the sheet, so a slow frame rate can never skip a clip's picture
@@ -6764,8 +6768,8 @@ function m96Edge(it,pq,wfp,now){if(S96.nop)return;const c=it.c;if(!c||c.t75||!c.
   const R=it.R,r=[R[0],R[3],R[6]],u=[R[1],R[4],R[7]],n=[R[2],R[5],R[8]],E=m59Eye(),h=it.h,hp=h/wfp,w=.17*hp,col=[.84*k,.80*k,1*k,0],
     neg=v=>[-v[0],-v[1],-v[2]],U1=[[0,-1.6],[0,-1.6],[0,0],[0,0]],U1b=[[0,0],[0,0],[0,-1.6],[0,-1.6]],U2=[[0,0],[-1.6,0],[-1.6,0],[0,0]],U2b=[[-1.6,0],[0,0],[0,0],[-1.6,0]];
   for(const [N,a,b] of [[n,r,u],[neg(n),r,u],[r,u,n],[neg(r),u,n],[u,n,r],[neg(u),n,r]]){const O=m78Add(c.X,N,1.003*h);if(m78Dot(N,[E[0]-O[0],E[1]-O[1],E[2]-O[2]])<=0)continue;
-    pq(O,a,b,-hp,hp-w,hp,hp,10,U1,0,0,col);pq(O,a,b,-hp,-hp,hp,-hp+w,10,U1b,0,0,col);
-    pq(O,a,b,-hp,-hp+w,-hp+w,hp-w,10,U2,0,0,col);pq(O,a,b,hp-w,-hp+w,hp,hp-w,10,U2b,0,0,col);S96.dbg.en=(S96.dbg.en||0)+1;}}
+    const cr=ML119.on?.26*hp:0;pq(O,a,b,-hp+cr,hp-w,hp-cr,hp,10,U1,0,0,col);pq(O,a,b,-hp+cr,-hp,hp-cr,-hp+w,10,U1b,0,0,col);
+    pq(O,a,b,-hp,-hp+Math.max(w,cr),-hp+w,hp-Math.max(w,cr),10,U2,0,0,col);pq(O,a,b,hp-w,-hp+Math.max(w,cr),hp,hp-Math.max(w,cr),10,U2b,0,0,col);S96.dbg.en=(S96.dbg.en||0)+1;}}
 const m75Go096=m75Go;m75Go=function(i){const r=m75Go096(i);try{const c=CON59.cubes[i];if(c&&c.X)m96Pulse(c.X,3,performance.now()/1000);}catch(e){}return r;};
 // ---- names reveal just after the films ignite
 const m93Sched096=m93Sched;m93Sched=function(cr,now,it){if(now-S93.last>1){S93.t0=now+(S96.t95?0:.35);S93.rank=null;S93.last=now;}return m93Sched096(cr,now,it);};
@@ -7383,7 +7387,7 @@ const FS109B=`#version 300 es
 precision highp float; layout(location=0) out vec4 oC; layout(location=1) out vec4 oM;
 uniform sampler2D uNF; uniform vec4 uC0; uniform vec4 uNm; uniform vec4 uK; uniform vec4 uFc;   // name face centre xyz, half size; (fade, reflect, flash, -)
 in vec3 vP; in vec2 vF; in vec3 vNr; flat in int vId; flat in float vD;
-void main(){vec3 E=uC0.xyz,d=normalize(vP-E),n=normalize(vNr),r=reflect(d,n);vec3 c=vec3(.008,.008,.01);
+void main(){{vec2 qc=abs(vF-.5)*2.,ec=qc-(1.-.16);if(length(max(ec,0.))>.16)discard;}vec3 E=uC0.xyz,d=normalize(vP-E),n=normalize(vNr),r=reflect(d,n);vec3 c=vec3(.008,.008,.01);
   float fc=smoothstep(.25,.7,dot(-d,n));
   // every black face carries the name, mirrored and soft, fainter with distance from it
   vec3 nf=textureLod(uNF,vec2(1.-vF.x,vF.y),2.).rgb;c+=nf*uK.y*.34*(.3+.7*vD)*fc;
@@ -7505,7 +7509,7 @@ vec3 inside(vec3 o,vec3 d){float w;vec3 c=vec3(.006,.007,.010);float fx=uQ.z;
   if(uG.x>.5){float we;vec2 ue=hit(o,d,.18,we);float e=abs(cv(textureLod(uNF,ue,2.5).a)-cv(texture(uNF,ue).a));c+=vec3(.85,.88,.95)*clamp(e*2.5,0.,1.)*.8*we;}
   vec3 g=textureLod(uNF,u0,4.5).rgb;vec2 hq=abs(u0-.5)*2.;c+=g*.55*(1.-smoothstep(.55,1.,max(hq.x,hq.y)));
   return c;}
-void main(){vec3 d=normalize(vLp-vLe),n=vNl;int si=int(vI+.5);vec3 dr=refract(d,n,1./1.5);if(dot(dr,dr)<1e-6)dr=reflect(d,n);
+void main(){{vec2 qc=abs(vF-.5)*2.,ec=qc-(1.-.16);if(length(max(ec,0.))>.16)discard;}vec3 d=normalize(vLp-vLe),n=vNl;int si=int(vI+.5);vec3 dr=refract(d,n,1./1.5);if(dot(dr,dr)<1e-6)dr=reflect(d,n);
   vec2 e2=min(vF,1.-vF);float em=min(e2.x,e2.y),ed=1.-smoothstep(0.,.22,em),gz=1.-max(dot(-d,n),0.);
   vec3 c=inside(vLp,dr);
   float k=abs(uQ.z-6.)<.1?2.:uQ.x>1.5?clamp(uSp.x*60.+ed*.9+gz*.6,0.,2.):uQ.x>.5?(uSp.x>0.?clamp(uSp.x*60.+ed*.9+gz*.6,0.,2.):0.):0.;
@@ -7598,7 +7602,7 @@ const ml109Shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 // a new cut every visit: the letters' order, the slabs' slips and breaks
 // MASTER_LIGHT116 (on 111): locked. Letters sweep top-left to bottom-right; slabs MATT forward, MCDERMITT back, DIRECTOR forward; nothing random
 const ML116={lvl:2,med:16.7,fr:[],last:0,nf:0,key:null,el:null,fps:/fps/i.test(location.search+location.hash)};
-const ML119={on:true,fixed:0,iv:[],last:0,t0:0,el:null};
+const ML119={on:true,fixed:0,iv:[],last:0,t0:0,el:null,atl:!/[#&]noatl\b/.test(location.hash),atlN:0,phK:'',tr:null,lastTr:''};
 const ML117={fx:0,f0:0,frame:0,gain:1,smoke:1,warm:[1,1,1],ang:0,crack:0,sides:0,zero:{fx:0,gain:1,smoke:1,warm:[1,1,1],ang:0,crack:0,sides:0},
   // clicks per flash: [offset s, gain, pitch, pan, low-pass]
   snd:{1:[[0,1.3,.45,0,900]],2:[[0,1,1.4,-.3,9000],[1/60,1,1.1,0,7000],[2/60,1,.8,.3,5000]],3:[[0,.55,2.2,0,14000]],4:[[0,1,1.8,0,16000]],5:[[0,1.2,.7,0,2500]],
@@ -7936,10 +7940,13 @@ const pixStep0119=pixStep;pixStep=function(d,why){if(COARSE&&ML119.on&&d>0&&why!
 // the frame log for the work page's ?fps readout, and putting a phone back on 2 px a point once after the start probe
 const m70Step0119=m70Step;m70Step=function(){const pn=performance.now();if(ML119.last){ML119.iv.push(pn-ML119.last);if(ML119.iv.length>240)ML119.iv.shift();}ML119.last=pn;
   if(COARSE&&ML119.on&&!ML119.fixed&&BOOT.phase==='run'&&!ML109.act&&PIX.q>0){ML119.fixed=1;try{PIX.q=0;PIX.stepping=true;applyResize(true);PIX.stepping=false;}catch(e){}}
+  if(ML109.act){const tr=ML119.tr||(ML119.tr={k:ML109.act>0?'open':'back',w:0,at:0,n:0});const dt=ML119.iv.length?ML119.iv[ML119.iv.length-1]:0;tr.n++;if(tr.n>1&&dt>tr.w){tr.w=dt;try{tr.at=ml109Raw();}catch(e){}}}
+  else if(ML119.tr){const tr=ML119.tr;ML119.lastTr=tr.k+' worst '+tr.w.toFixed(0)+' ms at '+tr.at.toFixed(2)+' s';ML119.tr=null;}
+  if(!ML109.act&&S97.on&&ML109.ph){const key=W+'x'+H+(TILT.live?'m':'');if(key!==ML119.phK){ML119.phK=key;try{const P=ML109.ph;ml109Photo(W,H);if(TILT.live&&(!P.mk||P.mw!==W||P.mh!==H)){if(P.mk)gl.deleteTexture(P.mk);P.mk=ml109Tex(W,H,gl.RGBA8,false);P.mw=W;P.mh=H;}}catch(e){}}}
   const r=m70Step0119.apply(this,arguments);try{ml119Show(pn);}catch(e){}return r;};
 function ml119Show(pn){if(!ML116.fps||pn-ML119.t0<1000)return;ML119.t0=pn;const v=ML119.iv.slice(-30);if(!v.length)return;let sm=0,mx=0;for(const d of v){sm+=d;if(d>mx)mx=d;}
   if(!ML119.el){const e=document.createElement('div');e.style.cssText='position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:99999;pointer-events:none;font:11px/1.35 ui-monospace,Menlo,monospace;color:#9f9;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:4px;white-space:pre';document.body.appendChild(e);ML119.el=e;}
-  const late=v.filter(d=>d>40).length;ML119.el.textContent='119 page  '+(1000*v.length/sm).toFixed(0)+' fps  worst '+mx.toFixed(0)+' ms  slow frames '+late+'/'+v.length+'\n'+(W/CW).toFixed(2)+' px a point  level '+ML116.lvl;}
+  const late=v.filter(d=>d>40).length;ML119.el.textContent='119 page  '+(1000*v.length/sm).toFixed(0)+' fps  worst '+mx.toFixed(0)+' ms  slow frames '+late+'/'+v.length+'\n'+(W/CW).toFixed(2)+' px a point  level '+ML116.lvl+'  films '+(ML119.atl?'1 video':'separate')+(ML119.lastTr?'\n'+ML119.lastTr:'');}
 
 
 
