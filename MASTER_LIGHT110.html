@@ -7378,14 +7378,22 @@ void main(){int id=int(aV.w+.5);mat3 R=mat3(aA.xyz,aB.xyz,aN.xyz);vec3 l=aV.xyz,
   gl_Position=prj(p);}`;
 const FS109B=`#version 300 es
 precision highp float; layout(location=0) out vec4 oC; layout(location=1) out vec4 oM;
-uniform sampler2D uNF; uniform vec4 uC0; uniform vec4 uNm; uniform vec4 uK;   // name face centre xyz, half size; (fade, reflect, flash, -)
+uniform sampler2D uNF; uniform vec4 uC0; uniform vec4 uNm; uniform vec4 uK; uniform vec4 uFc;   // name face centre xyz, half size; (fade, reflect, flash, -)
 in vec3 vP; in vec2 vF; in vec3 vNr; flat in int vId; flat in float vD;
 void main(){vec3 E=uC0.xyz,d=normalize(vP-E),n=normalize(vNr),r=reflect(d,n);vec3 c=vec3(.008,.008,.01);
   float fc=smoothstep(.25,.7,dot(-d,n));
   // every black face carries the name, mirrored and soft, fainter with distance from it
   vec3 nf=textureLod(uNF,vec2(1.-vF.x,vF.y),2.).rgb;c+=nf*uK.y*.34*(.3+.7*vD)*fc;
-  vec2 e2=min(vF,1.-vF);float e=1.-smoothstep(.0,.07,min(e2.x,e2.y));c+=vec3(1.,.95,.88)*e*uK.z*vD;
+  vec2 e2=min(vF,1.-vF);float e=1.-smoothstep(.0,.07,min(e2.x,e2.y));c+=uFc.rgb*e*uK.z*vD;
   oC=vec4(c*uK.x,uK.x);oM=vec4(0.);}`;
+// MASTER_LIGHT110: the letters stand off the face (height in the name texture's alpha): lit tops, shaded sides, a glint on the edge
+// toward the light, and a short contact shadow cast away from it. uL: (relief 0..1, light angle, lod, -)
+const ML110_REL=`vec3 relief(vec2 uv){float ld=uL.z;vec4 t0=textureLod(uNF,uv,ld);vec3 c=t0.rgb;if(uL.x<=.001)return c;
+  vec2 px=vec2(1./512.)*exp2(ld)*1.5;float hc=t0.a*2.-1.;
+  float hx=textureLod(uNF,uv+vec2(px.x,0.),ld).a-textureLod(uNF,uv-vec2(px.x,0.),ld).a,hy=textureLod(uNF,uv+vec2(0.,px.y),ld).a-textureLod(uNF,uv-vec2(0.,px.y),ld).a;
+  vec2 L=vec2(cos(uL.y),sin(uL.y));vec3 L3=normalize(vec3(L,.8)),n=normalize(vec3(-hx*7.*uL.x,-hy*7.*uL.x,1.));float df=dot(n,L3)-L3.z,ed=clamp(length(vec2(hx,hy))*9.,0.,1.);
+  float hs=max(textureLod(uNF,uv+L*px*4.,ld).a,textureLod(uNF,uv+L*px*8.,ld).a)*2.-1.,sh=clamp((hs-hc)*2.2,0.,1.)*uL.x;
+  c*=(1.-.6*sh)*(1.+1.5*df*uL.x);c+=vec3(1.,.97,.92)*ed*max(df,0.)*1.4*uL.x;return c;}`;
 // faces: the name's face, its copies on the helix, and the glass's reflection layer
 const VS109F=`#version 300 es
 layout(location=0) in vec4 aV; layout(location=1) in vec4 aX; layout(location=2) in vec4 aA; layout(location=3) in vec4 aB; layout(location=4) in vec4 aN;
@@ -7395,10 +7403,11 @@ void main(){vec3 r=aA.xyz,u=aB.xyz,n=aN.xyz;float h=aX.w,k=uF.x*aN.w;vec3 p=aX.x
   vUv=aV.xy*.5+.5;vS=aA.w;if(aA.w<.5||dot(n,uC0.xyz-(aX.xyz+n*h))<=1e-4){gl_Position=vec4(2.,2.,2.,1.);return;}gl_Position=prj(p);}`;
 const FS109F=`#version 300 es
 precision highp float; layout(location=0) out vec4 oC; layout(location=1) out vec4 oM;
-uniform sampler2D uNF; uniform sampler2D uR; uniform vec4 uF; uniform vec4 uK; uniform vec4 uClip; uniform vec4 uScr; uniform vec4 uRc;
+uniform sampler2D uNF; uniform sampler2D uR; uniform vec4 uF; uniform vec4 uK; uniform vec4 uL; uniform vec4 uClip; uniform vec4 uScr; uniform vec4 uRc;
 in vec2 vUv; flat in float vS;
+${ML110_REL}
 void main(){vec2 fc=gl_FragCoord.xy;if(uClip.z>0.&&fc.x>uClip.x&&fc.x<uClip.z&&fc.y>uClip.y&&fc.y<uClip.w)discard;
-  if(uK.w<.5){vec3 c=textureLod(uNF,vUv,uF.y).rgb;oC=vec4(c*uK.x,uK.x);}
+  if(uK.w<.5){vec3 c=relief(vUv);oC=vec4(c*uK.x,uK.x);}
   else{vec2 s=fc/uScr.xy,m=uRc.xy-(s-uRc.xy)*2.3;vec2 dd=abs(m-uRc.xy)/max(uRc.zw,vec2(1e-3));float out1=smoothstep(1.,1.25,max(dd.x,dd.y));vec3 c=texture(uR,clamp(m,0.,1.)).rgb*out1;
     vec2 e=min(vUv,1.-vUv);float w=.35+.65*(1.-smoothstep(0.,.35,min(e.x,e.y)));oC=vec4(c*w*uK.y,0.);}
   oM=vec4(0.);}`;
@@ -7407,7 +7416,7 @@ const FS109N=`#version 300 es
 precision highp float; layout(location=0) out vec4 oC;
 uniform sampler2D uM; uniform sampler2D uSt; uniform sampler2D uSs; uniform sampler2D uDm;
 uniform vec4 uRn; uniform vec4 uRt; uniform vec4 uFm; uniform vec4 uS0; uniform vec4 uS1; uniform vec4 uS2;
-uniform float uLx[48]; uniform vec4 uLy; uniform vec4 uLe0; uniform vec4 uLe1; uniform float uLf[24]; uniform vec4 uRes;
+uniform float uLx[48]; uniform vec4 uLy; uniform vec4 uLe0; uniform vec4 uLe1; uniform float uLf[24]; uniform float uLh[24]; uniform vec4 uRes;
 float mk(vec4 R,vec2 q){vec2 t=q*.5+.5;if(any(lessThan(t,vec2(0.)))||any(greaterThan(t,vec2(1.))))return 1.;return textureLod(uM,vec2(R.x+t.x*R.z,R.y+(1.-t.y)*R.w),0.).r;}
 float cv(float m,float aa){return 1.-smoothstep(.5-aa,.5+aa,m);}
 int line(float y){return y>uLy.x?0:(y>uLy.y?1:2);}
@@ -7424,7 +7433,7 @@ void main(){vec2 f=gl_FragCoord.xy/uRes.xy;vec2 q=(f-.5)*2.*uFm.xy+uFm.zw;
     if(qs.y<y0||qs.y>y1)qs=vec2(9.);}
   float m=ttl>=0.?mk(uRt,qs):mk(uRn,qs);float aa=max(fwidth(m)*.75,.004);float cov=cv(m,aa);
   int L=line(qs.y);int id=lett(L,qs.x);float lf=ttl>=0.?1.:uLf[id];
-  if(lf<.5)cov=0.;
+  float hl=ttl>=0.?1.:uLh[id];bool sunk=lf<.5;if(sunk)hl=-.8;
   vec2 g=f*uRes.z;vec2 gc=fract(g)-.5;float hz=fract(sin(dot(floor(g),vec2(12.9898,78.233)))*43758.5453);float dt=(1.-smoothstep(.14,.44,length(gc)))*(.62+.55*hz);float sp=step(.95,hz);
   vec3 bg=vec3(.02,.021,.03);vec2 fe=min(f,1.-f);float fr=min(fe.x,fe.y);bg+=vec3(.16,.17,.22)*uRes.w*((1.-smoothstep(.0,.012,abs(fr-uS2.z)))+.35*(1.-smoothstep(.0,.02,fr)));
   vec3 fg=vec3(.60,.63,.76)*(.30+.85*dt)+vec3(.55,.55,.6)*sp*dt;
@@ -7432,11 +7441,12 @@ void main(){vec2 f=gl_FragCoord.xy/uRes.xy;vec2 q=(f-.5)*2.*uFm.xy+uFm.zw;
   if(mos>.5){float k=mod(float(id)*3.+float(L)*5.,N);fg=still(k,f,false)*1.1;}
   float d=texture(uDm,f).r*srt;float k2=mod(floor(f.x*7.)*3.,N);
   if(d>.002){vec3 sc=still(film>=0.?film:k2,vec2(f.x,f.y+.12*srt),true);fg=mix(fg,sc*1.15,clamp(d*1.6,0.,1.));cov=max(cov,clamp(d*1.4,0.,1.));}
+  if(sunk)fg*=.16;
   vec3 c=inv>.5?mix(fg,bg*.0,cov):mix(bg,fg,cov);
   if(inv>.5&&film<0.&&mos<.5)c=mix(vec3(.9,.91,.93),vec3(.0),cov);
   if(lf>1.5)c=mix(c,vec3(1.3),cov*.85);
   c=mix(c,vec3(1.35),over);
-  oC=vec4(c,1.);}`;
+  oC=vec4(c,clamp(.5+.5*cov*hl*.8,0.,1.));}`;
 // the drip: the letters smeared downward, baked once
 const FS109D=`#version 300 es
 precision highp float; layout(location=0) out vec4 oC;
@@ -7455,11 +7465,37 @@ void main(){vec2 p=gl_FragCoord.xy;int b=p.y>uBy.x?0:(p.y>uBy.y?1:2);float o=b==
   if(v>0.&&v<1.&&u>0.&&u<1.){vec2 t=vec2(u,v)*uSc.xy;float ds=s*uSc.x;
     c=vec3(texture(uT,vec2(t.x+ds,t.y)).r,texture(uT,t).g,texture(uT,vec2(max(0.,t.x-ds),t.y)).b);c*=vec3(1.)+uSp.y*vec3(.10,-.03,.14);}
   oC=vec4(c,1.);oM=vec4(0.);}`;
+// MASTER_LIGHT110: the title cube as three real slabs, one per line. Instance: centre+half size, R columns; aA.w the slab's share of the
+// height, aN.w where its line starts on the face (from the bottom). Front: its third of the name, with relief, RGB split inside it,
+// and the shadow of a forward neighbour; the other faces smoked black glass with a lit edge in the film's colour.
+const VS110S=`#version 300 es
+layout(location=0) in vec4 aV; layout(location=1) in vec4 aX; layout(location=2) in vec4 aA; layout(location=3) in vec4 aB; layout(location=4) in vec4 aN;
+${ML109_PRJ}${ML109_FN}
+out vec3 vP; out vec2 vF; out vec2 vT; out vec3 vNr; flat out int vId; flat out float vI;
+void main(){int id=int(aV.w+.5);mat3 R=mat3(aA.xyz,aB.xyz,aN.xyz);vec3 l=aV.xyz;float sy=aA.w;vec3 p=aX.xyz+R*(vec3(l.x,l.y*sy,l.z)*2.*aX.w),n=R*fnrm(id);
+  vId=id;vF=floc(id,l);vNr=n;vP=p;vT=vec2(l.x+.5,aN.w+(l.y+.5)*sy);vI=aB.w;
+  if(dot(n,uC0.xyz-p)<=1e-4){gl_Position=vec4(2.,2.,2.,1.);return;}
+  gl_Position=prj(p);}`;
+const FS110S=`#version 300 es
+precision highp float; layout(location=0) out vec4 oC; layout(location=1) out vec4 oM;
+uniform sampler2D uNF; uniform vec4 uC0; uniform vec4 uL; uniform vec4 uK; uniform vec4 uFc; uniform vec4 uDz; uniform vec4 uSp;
+in vec3 vP; in vec2 vF; in vec2 vT; in vec3 vNr; flat in int vId; flat in float vI;
+${ML110_REL}
+void main(){vec3 E=uC0.xyz,d=normalize(vP-E),n=normalize(vNr);int si=int(vI+.5);
+  if(vId==0){vec2 uv=vT;vec3 c=relief(uv);
+    if(uSp.x>0.){float ds=uSp.x;vec2 sr=vec2(uSp.y,uSp.z);c.r=relief(vec2(clamp(uv.x+ds,0.,1.),uv.y)).r;c.b=relief(vec2(clamp(uv.x-ds,0.,1.),uv.y)).b;c*=vec3(1.1,.97,1.14);}
+    float me=si==0?uDz.x:si==1?uDz.y:uDz.z,up=si==0?-9.:si==1?uDz.x:uDz.y,dn=si==2?-9.:si==1?uDz.z:uDz.y;float lv=vF.y;
+    float s1=clamp((up-me)*1.6,0.,1.)*(1.-smoothstep(0.,.35,1.-lv)),s2=clamp((dn-me)*1.6,0.,1.)*(1.-smoothstep(0.,.18,lv))*.5;c*=1.-.7*max(s1,s2);
+    oC=vec4(c*uK.x,uK.x);oM=vec4(0.);return;}
+  vec2 L=vec2(cos(uL.y),sin(uL.y));vec3 L3=normalize(vec3(L,.6));
+  vec3 c=vec3(.012,.012,.016)+vec3(.05,.055,.07)*max(dot(n,L3),0.);vec3 r=reflect(d,n);c+=vec3(.12)*pow(max(r.y,0.),6.);
+  vec2 e2=min(vF,1.-vF);float e=1.-smoothstep(.0,.06,min(e2.x,e2.y));c+=uFc.rgb*e*(.35+uK.z);
+  oC=vec4(c*uK.x,uK.x);oM=vec4(0.);}`;
 function ml109Mk(vs,fs,n){const p=mkProg(vs,fs,n);if(!finishProg(p))return null;return p;}
 function ml109Progs(){const P=ML109.prog;if(P.ok!==undefined)return P.ok;
   try{P.w=ml109Mk(VS109W,FS109W,'m109 wall');P.b=ml109Mk(VS109B,FS109B,'m109 black');P.f=ml109Mk(VS109F,FS109F,'m109 face');
-    P.n=ml109Mk(VS_POST,FS109N,'m109 name');P.d=ml109Mk(VS_POST,FS109D,'m109 drip');P.s=ml109Mk(VS_POST,FS109S,'m109 slab');
-    P.ok=!!(P.w&&P.b&&P.f&&P.n&&P.d&&P.s);}catch(e){P.ok=false;ML109.dbg.progErr=String(e);}
+    P.n=ml109Mk(VS_POST,FS109N,'m109 name');P.d=ml109Mk(VS_POST,FS109D,'m109 drip');P.s=ml109Mk(VS_POST,FS109S,'m109 slab');P.s2=ml109Mk(VS110S,FS110S,'m110 slabs');
+    P.ok=!!(P.w&&P.b&&P.f&&P.n&&P.d&&P.s&&P.s2);}catch(e){P.ok=false;ML109.dbg.progErr=String(e);}
   return P.ok;}
 const ml109L=(p,n)=>gl.getUniformLocation(p,n);
 // ---- geometry buffers: a box (36 corners, face id in w), a quad (6 corners), and the instance streams
@@ -7514,7 +7550,7 @@ function ml109DrawNF(st){const P=ML109.prog.n,N=ML109.nf,ink=ml109Ink();if(!P||!
     gl.uniform4f(ml109L(P,'uS1'),st.mos?1:0,ML109.dm.ok&&ML109.ss8?(st.sort||0):0,st.roll||0,st.line==null?-1:st.line);
     gl.uniform4f(ml109L(P,'uS2'),ML109.films.length||1,0,ML109.look.fi,0);
     const I=ink.I;gl.uniform1fv(ml109L(P,'uLx'),I.lx);gl.uniform4f(ml109L(P,'uLy'),I.ly[0],I.ly[1],0,0);gl.uniform4f(ml109L(P,'uLe0'),I.le[0],I.le[1],I.le[2],I.le[3]);gl.uniform4f(ml109L(P,'uLe1'),I.le[4],I.le[5],0,0);
-    const lf=new Float32Array(24);for(let i=0;i<24;i++)lf[i]=st.lf?st.lf[i]:1;gl.uniform1fv(ml109L(P,'uLf'),lf);
+    const lf=new Float32Array(24);for(let i=0;i<24;i++)lf[i]=st.lf?st.lf[i]:1;gl.uniform1fv(ml109L(P,'uLf'),lf);gl.uniform1fv(ml109L(P,'uLh'),ML109.lh||ML110LH1);
     drawTri();if(st.mip){bindT(13,N.tex);gl.generateMipmap(gl.TEXTURE_2D);}}
   finally{m75Put(k);}return true;}
 // ---- the cut list: every glitch effect on the 120 BPM grid (16ths 0.125 s; rolls in 64ths, 32nds on a slow phone)
@@ -7544,13 +7580,13 @@ function ml109Ev(short,slow){const q=ML109C.q,r=slow?q/2:q/4,E=[],add=(t,st,pri)
     if(!slow){add(t0+3*r,{inv:1,hit:1});add(t0+4*r,{});add(t0+5*r,{inv:1,hit:1});add(t0+6*r,{over:1,hit:1});add(t0+7*r,{});}
     else{add(t0+3*r/2*2,{inv:1,hit:1});add(t0+q+q/4,{over:1,hit:1});add(t0+q+q/2,{});}}
   // beat 4: line by line as it falls, then the lock
-  add(T.fall0,{line:0,hit:1});add(T.fall0+q,{line:1,hit:1});add(T.fall0+2*q,{line:2,hit:1});add(T.fall0+3*q,{over:.45,hit:1});add(T.fall0+3*q+r,{});
+  add(T.fall0,{hit:1});add(T.fall0+q,{hit:1});add(T.fall0+2*q,{hit:1});add(T.fall0+3*q,{over:.45,hit:1});add(T.fall0+3*q+r,{});
   E.sort((a,b)=>a.t-b.t);return E;}
 // this frame's glitch state: the cut for the clock, but a cut is never lost: one per drawn frame, catching up inside its 16th
 function ml109State(t){const E=ML109.ev,q=ML109C.q;let j=-1;for(let i=0;i<E.length;i++){if(E[i].t<=t+1e-6)j=i;else break;}
   let k;if(j<=ML109.ci)k=ML109.ci;else if(ML109.ci<0||j===ML109.ci+1)k=j;else{let c=ML109.ci+1;while(c<j&&E[c].pri===0)c++;k=Math.floor(E[c].t/q+1e-6)===Math.floor(t/q+1e-6)?c:j;}
   const fresh=k!==ML109.ci;ML109.ci=k;const e=k>=0?E[k]:null,s=Object.assign({inv:0,over:0,film:-1,ttl:-1,mos:0,sort:0,roll:0,line:null,lf:null,slab:null,hit:0},e?e.st:{});
-  if(fresh&&s.hit)ML109.lastHit=t;if(s.sortR)s.sort=.25+.75*ml109Cl((t-s.sortR[0])/(s.sortR[1]-s.sortR[0]),0,1);
+  if(fresh&&s.hit){ML109.lastHit=t;ML109.la=1.75+1.05*Math.random();}if(s.sortR)s.sort=.25+.75*ml109Cl((t-s.sortR[0])/(s.sortR[1]-s.sortR[0]),0,1);
   ML109.dbg.ci=k;return s;}
 const ml109Flash=t=>Math.exp(-Math.max(0,t-(ML109.lastHit==null?-9:ML109.lastHit))/.07);
 // ---- the wall's cubes: drawn in the wall's place in the frame
@@ -7575,7 +7611,7 @@ function ml109Black(list,fade,refl,flash){const P=ML109.prog.b,V=ML109.vb;if(!P|
   try{gl.bindBuffer(gl.ARRAY_BUFFER,V.hi);gl.bufferData(gl.ARRAY_BUFFER,ml109HInst(list),gl.DYNAMIC_DRAW);gl.useProgram(P);gl.bindVertexArray(V.bv);gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bindT(13,ML109.nf.tex);gl.uniform1i(ml109L(P,'uNF'),13);
     const U=ml109U(),N=ML109.nmFace;gl.uniform4f(ml109L(P,'uC0'),U[0],U[1],U[2],0);gl.uniform4f(ml109L(P,'uC1'),U[4],U[5],U[6],U[7]);
-    gl.uniform4f(ml109L(P,'uNm'),N?N[0]:0,N?N[1]:0,N?N[2]:-1e9,N?N[3]:1);gl.uniform4f(ml109L(P,'uK'),fade,refl,flash,0);gl.drawArraysInstanced(gl.TRIANGLES,0,36,list.length);}
+    gl.uniform4f(ml109L(P,'uNm'),N?N[0]:0,N?N[1]:0,N?N[2]:-1e9,N?N[3]:1);gl.uniform4f(ml109L(P,'uK'),fade,refl,flash,0);const fc=ML109.fc||[1,.95,.88];gl.uniform4f(ml109L(P,'uFc'),fc[0],fc[1],fc[2],0);gl.drawArraysInstanced(gl.TRIANGLES,0,36,list.length);}
   finally{if(cu)gl.enable(gl.CULL_FACE);m75Put(k);}}
 // faces: mode 0 the name face texture (opaque), mode 1 the glass's reflection (added)
 function ml109Faces(list,o){const P=ML109.prog.f,V=ML109.vb;if(!P||!list.length)return;const k=m75Keep(13),cu=gl.isEnabled(gl.CULL_FACE);
@@ -7583,7 +7619,7 @@ function ml109Faces(list,o){const P=ML109.prog.f,V=ML109.vb;if(!P||!list.length)
     gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);if(o.add)gl.blendFunc(gl.ONE,gl.ONE);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     bindT(13,ML109.nf.tex);gl.uniform1i(ml109L(P,'uNF'),13);bindT(12,o.refl||ML109.nf.tex);gl.uniform1i(ml109L(P,'uR'),12);
     const U=ml109U();gl.uniform4f(ml109L(P,'uC0'),U[0],U[1],U[2],0);gl.uniform4f(ml109L(P,'uC1'),U[4],U[5],U[6],U[7]);
-    gl.uniform4f(ml109L(P,'uF'),o.inset||1,o.lod||0,0,0);gl.uniform4f(ml109L(P,'uK'),o.a==null?1:o.a,o.ra||0,0,o.add?1:0);
+    gl.uniform4f(ml109L(P,'uF'),o.inset||1,o.lod||0,0,0);gl.uniform4f(ml109L(P,'uL'),o.rel||0,ML109.la==null?2.3:ML109.la,o.lod||0,0);gl.uniform4f(ml109L(P,'uK'),o.a==null?1:o.a,o.ra||0,0,o.add?1:0);
     const c=o.clip;gl.uniform4f(ml109L(P,'uClip'),c?c[0]:0,c?c[1]:0,c?c[2]:0,c?c[3]:0);gl.uniform4f(ml109L(P,'uScr'),W,H,0,0);gl.uniform4f(ml109L(P,'uRc'),o.rc?o.rc[0]:.5,o.rc?o.rc[1]:.5,o.rc?o.rc[2]:.1,o.rc?o.rc[3]:.1);
     gl.drawArraysInstanced(gl.TRIANGLES,0,6,list.length);}
   finally{if(cu)gl.enable(gl.CULL_FACE);m75Put(k);}}
@@ -7604,6 +7640,18 @@ function ml109Slab(sl,X,h){const P=ML109.prog.s;if(!P||!sl)return;const bb=ml109
     if(sl.brk){const b=sl.brk-1,ya=b===0?yb[0]:b===1?yb[1]:y0,yz=b===0?y1:b===1?yb[0]:yb[1],lo=Math.max(0,Math.floor(Math.min(ya,yz))),hi=Math.min(H,Math.ceil(Math.max(ya,yz)));
       if(hi>lo){gl.scissor(0,lo,W,hi-lo);gl.uniform4f(ml109L(P,'uSp'),(sl.sp?3.5:0)*Math.max(1,W/400),1,W,1);gl.uniform4f(ml109L(P,'uOf'),0,0,0,0);drawTri();}}}
   finally{gl.disable(gl.SCISSOR_TEST);if(cu)gl.enable(gl.CULL_FACE);m75Put(k);}}
+function ml110Slabs(sl,o){const P=ML109.prog.s2,V=ML109.vb;if(!P||!sl)return;const ink=ml109Ink(),fm=ML109.look.fm,fy=q=>(q-fm[3])/(2*fm[1])+.5,ly=ink?ink.I.ly:[.33,-.33],b0=ml109Cl(fy(ly[0]),.05,.95),b1=ml109Cl(fy(ly[1]),.04,b0-.01),rg=[[b0,1],[b1,b0],[0,b1]];
+  const f=new Float32Array(48),ord=[0,1,2].sort((a,b)=>sl[a].dz-sl[b].dz);
+  ord.forEach((i,j)=>{const S=sl[i],Rm=S.R,h=S.h,a=rg[i][0],b=rg[i][1],up=[Rm[1],Rm[4],Rm[7]],nr=[Rm[2],Rm[5],Rm[8]],oy=h*(a+b-1),oz=(S.oz||0)*h;
+    f.set([S.X[0]+up[0]*oy+nr[0]*oz,S.X[1]+up[1]*oy+nr[1]*oz,S.X[2]+up[2]*oy+nr[2]*oz,h,Rm[0],Rm[3],Rm[6],b-a,Rm[1],Rm[4],Rm[7],i,Rm[2],Rm[5],Rm[8],a],16*j);});
+  const k=m75Keep(13),cu=gl.isEnabled(gl.CULL_FACE);
+  try{gl.bindBuffer(gl.ARRAY_BUFFER,V.hi);gl.bufferData(gl.ARRAY_BUFFER,f,gl.DYNAMIC_DRAW);gl.useProgram(P);gl.bindVertexArray(V.bv);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+    bindT(13,ML109.nf.tex);gl.uniform1i(ml109L(P,'uNF'),13);const U=ml109U();gl.uniform4f(ml109L(P,'uC0'),U[0],U[1],U[2],0);gl.uniform4f(ml109L(P,'uC1'),U[4],U[5],U[6],U[7]);
+    gl.uniform4f(ml109L(P,'uL'),o.rel||0,ML109.la==null?2.3:ML109.la,0,0);gl.uniform4f(ml109L(P,'uK'),1,0,o.flash||0,0);const fc=o.fc||[1,.95,.88];gl.uniform4f(ml109L(P,'uFc'),fc[0],fc[1],fc[2],0);
+    gl.uniform4f(ml109L(P,'uDz'),sl[0].dz,sl[1].dz,sl[2].dz,0);gl.uniform4f(ml109L(P,'uSp'),o.split||0,0,0,0);gl.drawArraysInstanced(gl.TRIANGLES,0,36,3);}
+  finally{if(cu)gl.enable(gl.CULL_FACE);m75Put(k);}}
+const ML110LH1=new Float32Array(24).fill(1);
+function ml110Fc(k){try{const c=m83Col(k),m=Math.max(c[0],c[1],c[2],.05);return [c[0]/m,c[1]/m,c[2]/m];}catch(e){return null;}}
 // ---- sound, made in code: synthesized once at load, played on the audio clock
 const SND109={ctx:null,raw:{},buf:{},ok:false,sr:48000};
 (function(){const sr=SND109.sr,mk=(dur,f)=>{const n=Math.round(dur*sr),a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=f(i/sr,i);return a;};let s=1;const rn=()=>{s=(s*16807)%2147483647;return s/2147483647*2-1;};
@@ -7674,6 +7722,15 @@ function ml109In(C,now){const TL=ML109.TL,t=ml109W(now-S97.t0),hc=S97.hc,S=ML109
   const R=w>0?ml109Rot(ml109I,R0,w):ml109I.slice();ml109S(c,'X',X);ml109S(c,'h',h);ml109S(c,'R',R);if(Rt0)ml109S(c,'Rt',w>0?ml109Rot(ml109I,Rt0,w):ml109I.slice());
   c.hide75=false;c.dimL=0;c.fa97=1;c.lit75=1;c.fl75=1+1.3*fl;c.ed75=Math.min(1.3,.22+.95*fl);
   ML109.nm={X,h,R};ML109.nmFace=ml109FaceOf(X,h,R);
+  {const q=ML109C.q;let sl=null;
+    if(t>=TL.fall0&&t<TL.land){sl=[0,1,2].map(i=>{const u=ml109Cl((t-TL.fall0-i*q)/Math.max(1e-3,TL.land-TL.fall0-i*q),0,1),e=u*u,ww=ml109Sm(u);
+        return {X:ml109Lerp(ML109.XF,P,e),h:ML109.hh+(hb-ML109.hh)*e,R:ww>0?ml109Rot(ml109I,R0,ww):ml109I.slice(),dz:0,oz:0};});
+      const mz=(sl[0].X[2]+sl[1].X[2]+sl[2].X[2])/3;sl.forEach(o=>{o.dz=(o.X[2]-mz)/Math.max(1e-3,o.h);});}
+    else if(st.slab&&t>=TL.g0){const o=st.slab.off||[0,0,0];sl=[0,1,2].map(i=>({X,h,R,dz:o[i]*4,oz:o[i]*4}));}
+    ML109.sl=sl;ML109.slSplit=st.slab&&st.slab.sp?.012:0;if(sl)c.hide75=true;
+    ML109.rel=t<TL.land?1-ml109Sm((t-(TL.land-q/2))/(q/2)):0;
+    if(!ML109.short&&t>=TL.b2+4*q&&t<TL.b2+6*q){const kk=Math.floor((t-(TL.b2+4*q))/(q/4));if(kk!==ML109.lk){ML109.lk=kk;ML109.lh=Float32Array.from({length:24},()=>.2+1.8*Math.random());}}else{ML109.lh=null;ML109.lk=-1;}
+    ML109.fc=st.film>=0?ml110Fc(st.film):null;}
   // the helix
   const b2=TL.b2,hx=t>=b2;
   C.cubes.forEach((b,i)=>{if(i===hc)return;if(!hx){b.hide75=true;b.dimL=1;b.fa97=0;return;}
@@ -7697,7 +7754,8 @@ function ml109BackStep(C,now){const B=ML109C.B,r0=now-S97.t0,t=ml109W(r0),hc=S97
     sq=[K.sqH[0]+(sqS[0]-K.sqH[0])*e,K.sqH[1]+(sqS[1]-K.sqH[1])*e,K.sqH[2]+(sqS[2]-K.sqH[2])*e],sw=t<B.swap||!ML109.Lw,h=sw?K.h:S.h,X=ml109Solve(sw?S97.Cf:ML109.Lw,sq[0],sq[1],sq[2],h),
     wr=ml109Sm((t-B.dr0)/(B.swap-B.dr0)),R=ml109Rot(K.R,ml109I,wr);
   ml109S(c,'X',X);ml109S(c,'h',h);ml109S(c,'R',R);ml109S(c,'Rt',ml109Rot(K.Rt,ml109I,wr));c.hide75=false;c.dimL=0;c.fa97=1;c.fl75=1+1.3*fl;c.ed75=.2+.9*fl;
-  ML109.nm={X,h,R};ML109.nmFace=ml109FaceOf(X,h,R);
+  ML109.nm={X,h,R};ML109.nmFace=ml109FaceOf(X,h,R);ML109.rel=0;ML109.fc=null;
+  {const o=st.slab?st.slab.off:null;ML109.sl=o?[0,1,2].map(i=>({X,h,R,dz:o[i]*4,oz:o[i]*4})):null;ML109.slSplit=o?.012:0;if(o)c.hide75=true;}
   C.cubes.forEach((b,i)=>{if(i===hc)return;if(t>=B.hx1){b.hide75=true;b.dimL=1;b.fa97=0;return;}const Rb=ml109B(b,'R'),a=Math.PI/2*ml109Bounce(t/B.hx1);ml109S(b,'R',m59Mul(Rb,ml109RY(a)));
     b.hide75=false;b.dimL=0;b.fa97=0;const br0=ml109B(b,'br');ml109S(b,'br',(br0==null?1:br0)*(1-ml109Sm(t/(.6*B.hx1))));});}
 const m70Step0109=m70Step;m70Step=function(dt){const C=CON59,now=ml109Now();
@@ -7707,7 +7765,7 @@ const m70Step0109=m70Step;m70Step=function(dt){const C=CON59,now=ml109Now();
   if(!C.on||!S97.on){ml109Finish(C,now);return r;}
   forceDraw=Math.max(forceDraw,2);try{if(ML109.act>0)ml109In(C,now);else ml109BackStep(C,now);}catch(e){ML109.dbg.stepErr=String(e&&e.stack||e);}
   return r;};
-function ml109Finish(C,now){const was=ML109.act;ML109.act=0;ML109.hx0=null;ML109.st=null;ML109.bk=null;ML109.bHit=0;
+function ml109Finish(C,now){const was=ML109.act;ML109.act=0;ML109.sl=null;ML109.lh=null;ML109.fc=null;ML109.hx0=null;ML109.st=null;ML109.bk=null;ML109.bHit=0;
   if(was>0&&C.on){if(!ML109.pulsed){ML109.pulsed=true;try{ml104Pulse(C,now);}catch(e){}}C.cubes.forEach(c=>{c.fl75=1;c.ed75=0;c.lit75=1;c.fa97=1;c.dimL=0;c.hide75=false;});if(C.hx)C.hx.mode='auto';}
   try{if(S80.cv)S80.cv.style.opacity='';}catch(e){}
   if(ML109.backPend&&was>0&&C.on){ML109.backPend=false;setTimeout(()=>{try{m59Back();}catch(e){}},0);}}
@@ -7739,11 +7797,12 @@ const draw0109=draw;draw=function(){ML109.post=null;const r=draw0109.apply(this,
   const {t,st,In,TL,B,copies,face}=Q,C=CON59;const k0=m75Keep(13);try{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);
   try{const N=ML109.nm;
     if(copies){const hc=S97.hc,L=[];const now=ml109Now();C.cubes.forEach((b,i)=>{if(i===hc||b.hide75)return;if(ml109FilmReady(b.k,now))return;L.push({X:b.X,h:b.h,R:b.R,a:1,c:.86});});
-      const bb=ml109Box8(N.X,N.h,N.R);if(L.length)ml109Faces(L,{inset:1,lod:t<TL.fall0?1.2:0,clip:[bb[0],bb[1],bb[2],bb[3]]});}
+      const bb=ml109Box8(N.X,N.h,N.R);if(L.length)ml109Faces(L,{inset:1,lod:t<TL.fall0?1.2:0,clip:[bb[0],bb[1],bb[2],bb[3]],rel:ML109.rel||0});}
     if(In&&t>=TL.fw0&&t<TL.fw1+.05){const bb=ml109Box8(N.X,N.h,N.R),rc=[(bb[0]+bb[2])/(2*W),(bb[1]+bb[3])/(2*H),(bb[2]-bb[0])/(2*W),(bb[3]-bb[1])/(2*H)];ml109Faces([{X:N.X,h:N.h,R:N.R,a:1,c:.95}],{one:1,add:1,refl:ML109.ph.tex,ra:.22*(1-ml109Sm((t-TL.fw0)/(TL.fw1-TL.fw0))),rc});}
-    if(face)ml109Faces([{X:N.X,h:N.h,R:N.R,a:1,c:.995}],{one:1});
-    if(In&&t>=TL.fall0&&t<TL.land&&M68.tx){const bb=ml109Box8(N.X,N.h,N.R),rc=[(bb[0]+bb[2])/(2*W),(bb[1]+bb[3])/(2*H),(bb[2]-bb[0])/(2*W),(bb[3]-bb[1])/(2*H)];ml109Faces([{X:N.X,h:N.h,R:N.R,a:1,c:.95}],{one:1,add:1,refl:M68.tx,ra:.16,rc});}
-    if(st.slab&&face)ml109Slab(st.slab,N.X,N.h);}
+    if(face&&!ML109.sl)ml109Faces([{X:N.X,h:N.h,R:N.R,a:1,c:.995}],{one:1,rel:ML109.rel||0});
+    if(ML109.sl)ml110Slabs(ML109.sl,{rel:ML109.rel||0,flash:ml109Flash(t),fc:ML109.fc,split:ML109.slSplit||0});
+    if(false&&In&&t>=TL.fall0&&t<TL.land&&M68.tx){const bb=ml109Box8(N.X,N.h,N.R),rc=[(bb[0]+bb[2])/(2*W),(bb[1]+bb[3])/(2*H),(bb[2]-bb[0])/(2*W),(bb[3]-bb[1])/(2*H)];ml109Faces([{X:N.X,h:N.h,R:N.R,a:1,c:.95}],{one:1,add:1,refl:M68.tx,ra:.16,rc});}
+  }
   catch(e){ML109.dbg.postErr=String(e&&e.stack||e);}}finally{m75Put(k0);}return r;};
 // ---- rack focus: the helix soft behind the name, sharp as it seats
 const m71Sharp0109=m71Sharp;m71Sharp=function(c){const s=m71Sharp0109(c);if(!(ML109.act>0&&CON59.on&&S97.on&&S97.cut))return s;if(c===CON59.cubes[S97.hc])return 1;
