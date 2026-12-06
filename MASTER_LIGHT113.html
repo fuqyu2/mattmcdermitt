@@ -7610,7 +7610,7 @@ const ml109Shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
   R.slab=[[.17*j()*sg(),.13*j()*sg(),.09*j()*sg()],[.11*j()*sg(),.18*j()*sg(),.15*j()*sg()]];R.brk=[0,0];})();
 // MASTER_LIGHT113: the cut is locked: letters sweep top-left to bottom-right, the slabs at their widest contrast (MATT forward,
 // MCDERMITT back, DIRECTOR forward), no randomness anywhere
-const ML113={lvl:2,key:null,fps:/fps/i.test(location.search+location.hash),fr:[],last:0,el:null,up:{},upSh:{},pre:[],warm:0,med:16.7,nfDraws:0};
+const ML113={lz:new Float32Array(25).fill(.24),film:-1,setup:0,tq:0,pins:false,rgb:false,walls:0,title:-1,z0:.24,lastFc:null,hitR:null,prevR:null,lvl:2,key:null,fps:/fps/i.test(location.search+location.hash),fr:[],last:0,el:null,up:{},upSh:{},pre:[],warm:0,med:16.7,nfDraws:0};
 (function(){const R=ML109.rnd,kx=i=>{const L=i<4?0:i<13?1:2,a=L===0?0:L===1?4:13,n=L===0?4:L===1?9:8;return ((i-a)+.5)/n+.35*L;};
   R.let=[...Array(21).keys()].sort((p,q)=>kx(p)-kx(q));R.slab=[[.17,-.15,.13],[.17,-.15,.13]];R.brk=[0,0];})();
 function ml109Ev(short,slow){const q=ML109C.q,r=slow?q/2:q/4,E=[],add=(t,st,pri)=>E.push({t,st:st||{},pri:pri==null?1:pri});const R=ML109.rnd,films=ML109.order,N=films.length;
@@ -7618,7 +7618,7 @@ function ml109Ev(short,slow){const q=ML109C.q,r=slow?q/2:q/4,E=[],add=(t,st,pri)
   if(short){const T=ML109C.S;add(T.g0,{mos:1,inv:1,over:.35,hit:1,slab:{off:R.slab[0],sp:1,brk:0}});add(T.g0+q/2,{mos:1,slab:{off:R.slab[1],sp:1,brk:0}},0);add(T.g0+q,{hit:1});return E;}
   const T=ML109C.F;
   // beat 1: letters out and back in a broken order
-  {const n=slow?4:8,L=R.let,g=i=>L.slice(Math.round(i*21/n),Math.round((i+1)*21/n));for(let i=0;i<n;i++)add(T.g0+i*r,{lf:lfFor(g(i),i>0?g(i-1):[]),hit:i>0?1:0});
+  {const n=4,L=R.let,g=i=>L.slice(Math.round(i*21/n),Math.round((i+1)*21/n));for(let i=0;i<n;i++)add(T.g0+i*q/2,{lf:lfFor(g(i),i>0?g(i-1):[]),hit:1});
     add(T.g0+2*q,{lf:lfFor([],g(n-1)),hit:1,slab:{off:R.slab[0],sp:1,brk:0}});}
   // beat 1 1/2: three slabs sliding, a break-out, snap back; again
   {const t0=T.g0+2*q,A=R.slab[0],B=R.slab[1],s=(o,b)=>({off:o,sp:1,brk:b||0}),m=(o,k)=>o.map(x=>x*k);
@@ -7626,12 +7626,13 @@ function ml109Ev(short,slow){const q=ML109C.q,r=slow?q/2:q/4,E=[],add=(t,st,pri)
       add(t0+4*r,{});}
     else{add(t0+r,{slab:s(m(A,.6),R.brk[0])});add(t0+2*r,{slab:s(B),hit:1});add(t0+3*r,{over:.8,hit:1});}}
   // beat 2: the films, one a 32nd, each with its title; the eighth 32nd a full hit
-  for(let j=0;j<8;j++){const t=T.fm0+j*q/2;if(j<N){const k=films[j];add(t,{film:k,inv:j%2,over:j===0?.55:0,hit:1,fon:k});if(!slow)add(t+q/4,{ttl:ml109TitleR(k)?k:-1,inv:(j+1)%2},0);}
+  const TR=['deep','pins','split','neg','walls','bright','fwd'];
+  for(let j=0;j<8;j++){const t=T.fm0+j*q/2;if(j<N){const k=films[j],tr=TR[j%7];add(t,{film:k,inv:tr==='neg'?1:0,over:tr==='bright'?.6:0,hit:1,fon:k,tr,slab:tr==='split'?{off:R.slab[0],sp:1,brk:0}:null});add(t+q/4,{ttl:ml109TitleR(k)?k:-1,inv:(j+1)%2,tr:tr==='split'?null:tr},0);}
     else{add(t,{over:.7,inv:1,hit:1});if(!slow)add(t+q/4,{},0);}}
   // beat 3: every letter its own film, then the pixel sort pours down and snaps back
   add(T.b2+4*q,{mos:1,hit:1});add(T.b2+4*q+q/2,{sortR:[T.b2+4*q+q/2,T.b2+5*q+q/2]});add(T.b2+5*q+q/2,{over:.7,hit:1});add(T.b2+5*q+3*q/4,{},0);
   // beat 3 1/2: stutter, strobe, one over-bright frame
-  {const t0=T.b2+6*q;add(t0,{roll:.38,hit:1});if(!slow)add(t0+r,{roll:.38},0);add(t0+2*r,{});
+  {const t0=T.b2+6*q;add(t0,{hit:1});add(t0+r,{hit:1},0);add(t0+2*r,{});
     if(!slow){add(t0+3*r,{inv:1,hit:1});add(t0+4*r,{});add(t0+5*r,{inv:1,hit:1});add(t0+6*r,{over:1,hit:1});add(t0+7*r,{});}
     else{add(t0+3*r/2*2,{inv:1,hit:1});add(t0+q+q/4,{over:1,hit:1});add(t0+q+q/2,{});}}
   // beat 4: line by line as it falls, then the lock
@@ -7641,7 +7642,7 @@ function ml109Ev(short,slow){const q=ML109C.q,r=slow?q/2:q/4,E=[],add=(t,st,pri)
 function ml109State(t){const E=ML109.ev,q=ML109C.q;let j=-1;for(let i=0;i<E.length;i++){if(E[i].t<=t+1e-6)j=i;else break;}
   let k;if(j<=ML109.ci)k=ML109.ci;else if(ML109.ci<0||j===ML109.ci+1)k=j;else{let c=ML109.ci+1;while(c<j&&E[c].pri===0)c++;k=Math.floor(E[c].t/q+1e-6)===Math.floor(t/q+1e-6)?c:j;}
   const fresh=k!==ML109.ci;ML109.ci=k;const e=k>=0?E[k]:null,s=Object.assign({inv:0,over:0,film:-1,ttl:-1,mos:0,sort:0,roll:0,line:null,lf:null,slab:null,hit:0},e?e.st:{});
-  if(fresh&&s.hit){ML109.lastHit=t;ML109.hitN=(ML109.hitN||0)+1;ML109.la=2.8-.3*(ML109.hitN%8);}if(s.sortR)s.sort=.25+.75*ml109Cl((t-s.sortR[0])/(s.sortR[1]-s.sortR[0]),0,1);
+  if(fresh&&s.hit){ML109.lastHit=t;ML109.hitN=(ML109.hitN||0)+1;ML113.prevR=ML113.hitR;ML113.hitR=ml109Now();}if(s.sortR)s.sort=.25+.75*ml109Cl((t-s.sortR[0])/(s.sortR[1]-s.sortR[0]),0,1);
   ML109.dbg.ci=k;return s;}
 const ml109Flash=t=>Math.exp(-Math.max(0,t-(ML109.lastHit==null?-9:ML109.lastHit))/.07);
 // ---- the wall's cubes: drawn in the wall's place in the frame
@@ -7739,6 +7740,7 @@ function ml109SndIn(t){const L=[];
     if(st.lf){const hid=[];st.lf.forEach((v,i)=>{if(v===0)hid.push(i);});if(hid.length){pan=.7*(2/3)*hid.reduce((a,i)=>a+ml110LetX(i),0)/hid.length;cut=2600;g*=.9;}}
     if(st.slab){cut=13000;g*=1.1;}if(st.lvl)cut=11000;if(st.over>.6)cut=14000;
     L.push([ml109Wi(e.t),'click',g,1,pan,cut]);}
+  {const F=ML109.TL||ML109C.F,q=ML109C.q;for(let i=0;i<3;i++)L.push([ml109Wi(F.b2+4*q+i*q*2/3),'click',.2,1.3,(i-1)*.35,9500]);}
   ml109Play(L.map(x=>[x[0]-t,x[1],x[2],x[3],x[4],x[5]]));}
 function ml109SndBack(){const B=ML109C.B;ml109Play([[B.hit/2,'click',.7,1,0,9000]]);}
 const m59Start0109=m59Start;m59Start=function(x,y){const was=CON59.on;
@@ -7800,7 +7802,7 @@ function ml109In(C,now){const TL=ML109.TL,t=ml109W(now-S97.t0),hc=S97.hc,S=ML109
     if(!ML109.short&&t>=TL.b2+4*q&&t<TL.b2+6*q){const kk=Math.floor((t-(TL.b2+4*q))/(q/4));if(kk!==ML109.lk){ML109.lk=kk;ML111.lb=Array.from({length:24},(x,i)=>{const lv=Math.min(i,20)/20+kk/8;return 2-Math.min(2,Math.floor(lv*3));});}bins=ML111.lb;ML111.z=[.12,.42,.72];}else ML109.lk=-1;
     if(bins){const lv=i=>st.lf?(st.lf[i]===2?2:1):1;ML111.lfs=[0,1,2].map(b=>Array.from({length:24},(x,i)=>bins[i]===b?lv(i):3));ML111.bins=true;}else{ML111.bins=false;ML111.lfs=null;}
     ML109.fc=st.film>=0?ml110Fc(st.film):null;
-    {const fl=ml109Flash(t);ML112.th=Math.min(.6,.1+.5*fl);ML112.px=(st.roll>0||st.sort>0||st.slab||st.mos)?22:0;}}
+    {const fl=ml109Flash(t);ML112.th=Math.min(.6,.1+.5*fl);ML112.px=(st.roll>0||st.sort>0||st.slab||st.mos)?22:0;}ml113Frame(t,st,TL);}
   // the helix
   const b2=TL.b2,hx=t>=b2;
   C.cubes.forEach((b,i)=>{if(i===hc)return;if(!hx){b.hide75=true;b.dimL=1;b.fa97=0;return;}
@@ -7817,7 +7819,7 @@ function ml109BackStep(C,now){const B=ML109C.B,r0=now-S97.t0,t=ml109W(r0),hc=S97
     if(fb&&S97.Xs){fb.X=[S97.Xs[0],S97.Xs[1],S97.Xs[2]-MLC104.depth*S97.hs*(1-e)];fb.R=ml109I.slice();fb.Rt=ml109I.slice();fb.dimL=0;const b=Math.exp(-Math.pow(u/.35,2));fb.fl75=1+2.6*b;fb.ed75=b;}return;}
   C.dim=1;C.hf=1;S97.batch=true;if(t>=B.swap&&!ML109.binst){ML109.binst=true;ML109.Lp=ML109.Lw;try{ml109WallInst();}catch(e){}}if(t>=B.cap&&!ML109.bcap){ML109.bwant=true;C.dim=0;}
   const st={inv:0,over:0,film:-1,ttl:-1,mos:0,sort:0,roll:0,line:null,lf:null,slab:null,hit:0},q=ML109C.q;
-  if(t>=B.hit&&t<B.hit+q/4){st.inv=1;st.mos=1;st.slab={off:ML109.rnd.slab[0],sp:1,brk:0};if(!ML109.bHit){ML109.bHit=1;ML109.lastHit=t;}}ML109.st=st;
+  if(t>=B.hit&&t<B.hit+q/4){st.inv=1;st.mos=1;st.slab={off:ML109.rnd.slab[0],sp:1,brk:0};if(!ML109.bHit){ML109.bHit=1;ML109.lastHit=t;ML113.prevR=ML113.hitR;ML113.hitR=ml109Now();}}ML109.st=st;
   const fl=ml109Flash(t),c=C.cubes[hc];
   if(!ML109.bk){const P0=ml109B(c,'X'),h0=ml109B(c,'h')||c.h;ML109.bk={P:P0.slice(),h:h0,R:(ml109B(c,'R')||ml109I).slice(),Rt:(ml109B(c,'Rt')||ml109I).slice(),sqH:ml109Sq(S97.Cf,P0,h0)};}
   const K=ML109.bk,u=ml109Cl((t-B.dr0)/(B.seat-B.dr0),0,1),e=u*u*(3-2*u),sqS=ML109.Lw?ml109Sq(ML109.Lw,[S.X[0],S.X[1],S.X[2]-MLC104.depth*S.h],S.h):K.sqH,
@@ -7826,7 +7828,7 @@ function ml109BackStep(C,now){const B=ML109C.B,r0=now-S97.t0,t=ml109W(r0),hc=S97
   ml109S(c,'X',X);ml109S(c,'h',h);ml109S(c,'R',R);ml109S(c,'Rt',ml109Rot(K.Rt,ml109I,wr));c.hide75=false;c.dimL=0;c.fa97=1;c.fl75=1+1.3*fl;c.ed75=.2+.9*fl;
   ML109.nm={X,h,R};ML109.nmFace=ml109FaceOf(X,h,R);ML109.rel=0;ML109.fc=null;ML111.film=0;ML111.bins=false;ML111.lfs=null;ML111.plate=st.inv?1:0;ML111.z=[.25,.45,.75];
   {const o=st.slab?st.slab.off:null,q=ML109C.q,on=t>=B.dr0&&t<B.seat;ML109.sl=o?[0,1,2].map(i=>({X,h,R,dz:o[i]*4,oz:o[i]*4})):on?[{X,h,R,dz:0,oz:0}]:null;ML109.slSplit=o?.012:0;
-    ML111.dep=o?1:on?Math.min(ml109Sm((t-B.dr0)/(q/4)),1-ml109Sm((t-(B.seat-q/2))/(q/2))):0;ML112.th=Math.min(.6,.1+.5*ml109Flash(t));ML112.px=o?22:0;}
+    ML111.dep=o?1:on?Math.min(ml109Sm((t-B.dr0)/(q/4)),1-ml109Sm((t-(B.seat-q/2))/(q/2))):0;ML112.th=Math.min(.6,.1+.5*ml109Flash(t));ML112.px=o?22:0;ML113.lz.fill(.24);ML113.z0=.24;ML113.pins=!!o;ML113.rgb=false;ML113.walls=ML113.lvl>=1?1:0;ML113.title=-1;ML113.film=-1;ML113.setup=0;ML109.la=2.3;}
   C.cubes.forEach((b,i)=>{if(i===hc)return;if(t>=B.hx1){b.hide75=true;b.dimL=1;b.fa97=0;return;}const Rb=ml109B(b,'R'),a=Math.PI/2*ml109Bounce(t/B.hx1);ml109S(b,'R',m59Mul(Rb,ml109RY(a)));
     b.hide75=false;b.dimL=0;b.fa97=0;const br0=ml109B(b,'br');ml109S(b,'br',(br0==null?1:br0)*(1-ml109Sm(t/(.6*B.hx1))));});}
 const m70Step0109=m70Step;m70Step=function(dt){const C=CON59,now=ml109Now();
@@ -7872,16 +7874,17 @@ const spinDraw0109=spinDraw;spinDraw=function(){const C=CON59;if(!(ML109.act&&C.
 function ml113Warm(){const k=m75Keep(13),sc=gl.isEnabled(gl.SCISSOR_TEST),sb=gl.getParameter(gl.SCISSOR_BOX);
   try{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,0,0);const X=[0,0,0],I=ml109I.slice(),one=[{X,h:1,R:I,a:1,b:1,c:1}];
     ml110Slabs([{X,h:1,R:I,dz:0,oz:0}],{rel:1,flash:0,fc:null,split:0});ml110Slabs([0,1,2].map(()=>({X,h:1,R:I,dz:0,oz:0})),{rel:1,flash:0,fc:null,split:.01});
-    ml109Faces(one,{one:1,rel:1});ml109Faces(one,{one:1,add:1,refl:ML109.nf.tex,ra:.1,rc:[.5,.5,.1,.1]});ml109Faces(one,{inset:1,lod:1,clip:[0,0,1,1],rel:1});ml109Black(one,1,1,1);ML113.warm=1;}
+    ml109Faces(one,{one:1,rel:1});ml109Faces(one,{one:1,add:1,refl:ML109.nf.tex,ra:.1,rc:[.5,.5,.1,.1]});ml109Faces(one,{inset:1,lod:1,clip:[0,0,1,1],rel:1});ml109Black(one,1,1,1);ML113.warm=1;
+    if(ML113M.ok&&ml113Progs()){const s1=[{X,h:1,R:I,dz:0,oz:0}];if(ml113Interior(s1,{warm:1})){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);ml113Glass(s1,{split:0});}ML113.warm=2;}}
   catch(e){ML109.dbg.warmErr=String(e&&e.stack||e);ML113.warm=-1;}finally{gl.scissor(sb[0],sb[1],sb[2],sb[3]);if(!sc)gl.disable(gl.SCISSOR_TEST);m75Put(k);}}
-const draw0109=draw;draw=function(){ML109.post=null;const r=draw0109.apply(this,arguments);if(!ML113.warm&&ML109.warm&&!ML109.act&&!CON59.on)ml113Warm();const Q=ML109.post;if(!Q||!ML109.nm||!(ML109.act&&CON59.on&&S97.on))return r;
+const draw0109=draw;draw=function(){ML109.post=null;const r=draw0109.apply(this,arguments);if(ML109.warm&&!ML109.act&&!CON59.on&&(!ML113.warm||(ML113.warm===1&&ML113M.ok)))ml113Warm();const Q=ML109.post;if(!Q||!ML109.nm||!(ML109.act&&CON59.on&&S97.on))return r;
   const {t,st,In,TL,B,copies,face}=Q,C=CON59;const k0=m75Keep(13);try{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);
   try{const N=ML109.nm;
     if(copies){const hc=S97.hc,L=[];const now=ml109Now();C.cubes.forEach((b,i)=>{if(i===hc||b.hide75)return;if(ml109FilmReady(b.k,now))return;L.push({X:b.X,h:b.h,R:b.R,a:1,c:.86});});
       const bb=ml109Box8(N.X,N.h,N.R);if(L.length)ml109Faces(L,{inset:1,lod:t<TL.fall0?1.2:0,clip:[bb[0],bb[1],bb[2],bb[3]],rel:ML109.rel||0});}
     if(In&&t>=TL.fw0&&t<TL.fw1+.05){const bb=ml109Box8(N.X,N.h,N.R),rc=[(bb[0]+bb[2])/(2*W),(bb[1]+bb[3])/(2*H),(bb[2]-bb[0])/(2*W),(bb[3]-bb[1])/(2*H)];ml109Faces([{X:N.X,h:N.h,R:N.R,a:1,c:.95}],{one:1,add:1,refl:ML109.ph.tex,ra:.22*(1-ml109Sm((t-TL.fw0)/(TL.fw1-TL.fw0))),rc});}
     if(face&&!ML109.sl)ml109Faces([{X:N.X,h:N.h,R:N.R,a:1,c:.995}],{one:1,rel:ML109.rel||0});
-    if(ML109.sl)ml110Slabs(ML109.sl,{rel:ML109.rel||0,flash:ml109Flash(t),fc:ML109.fc,split:ML109.slSplit||0});
+    if(ML109.sl){const so={rel:ML109.rel||0,flash:ml109Flash(t),fc:ML109.fc,split:ML109.slSplit||0};if(ML113M.ok&&ml113Interior(ML109.sl,so)){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);ml113Glass(ML109.sl,so);}else ml110Slabs(ML109.sl,so);}
     if(false&&In&&t>=TL.fall0&&t<TL.land&&M68.tx){const bb=ml109Box8(N.X,N.h,N.R),rc=[(bb[0]+bb[2])/(2*W),(bb[1]+bb[3])/(2*H),(bb[2]-bb[0])/(2*W),(bb[3]-bb[1])/(2*H)];ml109Faces([{X:N.X,h:N.h,R:N.R,a:1,c:.95}],{one:1,add:1,refl:M68.tx,ra:.16,rc});}
   }
   catch(e){ML109.dbg.postErr=String(e&&e.stack||e);}}finally{m75Put(k0);}return r;};
@@ -7914,6 +7917,7 @@ const m93Sched0109=m93Sched;m93Sched=function(cr,now,it){const r=m93Sched0109(cr
 // ---- ready before the first touch: programs compiled and drawn once, the stills and their sort, the drip, the buffers
 setInterval(()=>{try{if(typeof gl==='undefined'||!gl||CON59.on||!(W>16)||!M68.tfb||BOOT.phase!=='run')return;if(!ml109Progs()||!ml109Bufs()||!ml109NF())return;ml109Stills();
   if(!ML109.dm.ok)ml109Drip();
+  try{ml113Progs();if(ML113M.tries<60&&(!ML113M.ok||Object.keys(ML113M.parts).length<9)){ML113M.tries++;ml113Build();}}catch(e){}
   if(!ML109.warm&&ML109.st8&&ML109.dm.ok){const k=m75Keep(13);try{ml109Photo(W,H);ml109DrawNF({lf:null,mip:true});
       gl.bindFramebuffer(gl.FRAMEBUFFER,M68.tfb);gl.viewport(0,0,2,2);const P=ML109.prog;
       for(const p of [P.w,P.b,P.f,P.s]){gl.useProgram(p);}
@@ -7930,6 +7934,204 @@ const m71Pass0109=m71Pass;m71Pass=function(p,fb,w,h){const C=CON59;
   return m71Pass0109.apply(this,arguments);};
 // MASTER_LIGHT110: every film's first-frame still decoded at load, ready for its flash
 try{for(const s in STILLS)ml110Im(s);}catch(e){}
+
+// ===== MASTER_LIGHT113: the name as real 3D letters. At load the letter outlines are traced from the name's own shape data and
+// extruded into a mesh (sides as strips, faces as cut-out quads), drawn by the GPU into an inside picture at the depth glass makes
+// things appear (a third shallower); the glass block's faces then show that picture, bent at the bevels and split in colour there.
+// The side walls mirror the inside; glitch frames turn the letters into pins; the flash is a light inside the block.
+const ML113M={ok:false,tries:0,parts:{},cells:0,fb:null,tex:null,rb:null,fw:0,fh:0,pv:null,pb1:null,pb3:null,nPin:0,idTex:null,rg:null};
+const ML113U=(p,n)=>{const c=p._u113||(p._u113={});return n in c?c[n]:(c[n]=gl.getUniformLocation(p,n));};
+function ml113Read(it){const f=gl.createFramebuffer(),k=m75Keep(13);let d=null;
+  try{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,MASK.t,0);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){const a=new Uint8Array(it.w*it.h*4);gl.readPixels(it.x,it.y,it.w,it.h,gl.RGBA,gl.UNSIGNED_BYTE,a);d=new Uint8Array(it.w*it.h);for(let i=0;i<d.length;i++)d[i]=a[i*4];}}
+  catch(e){d=null;}finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);m75Put(k);}return d;}
+// the letter at a point of the name (q space), as the name's face shader finds it
+function ml113IdFn(I){const lx=I.lx,ly=I.ly,le=I.le;return (x,y)=>{const L=y>ly[0]?0:(y>ly[1]?1:2),l0=L===0?le[0]:L===1?le[2]:le[4],l1=L===0?le[1]:L===1?le[3]:le[5];let n=0,c=0;
+  for(let k=0;k<16;k++){const g=lx[L*16+k];if(g>2)break;c++;if(x>g)n++;}if(L===0&&c<3)n=Math.max(0,Math.min(3,Math.floor((x-l0)/Math.max(1e-3,l1-l0)*4)));return (L===0?0:L===1?4:13)+n;};}
+// marching squares over the shape data (inside below 128): segments in the block's own face coordinates, with outward normals
+function ml113Trace(d,w,h,fm,idf,fixId){const T=128,seg=[],V=(c,r)=>d[r*w+c],toL=(c,r)=>{const qx=(c+.5)/w*2-1,qy=1-(r+.5)/h*2;return [(qx-fm[2])/fm[0],(qy-fm[3])/fm[1],qx,qy];};
+  for(let r=0;r<h-1;r++)for(let c=0;c<w-1;c++){const a=V(c,r),b=V(c+1,r),e=V(c+1,r+1),f=V(c,r+1),m=(a<T?1:0)|(b<T?2:0)|(e<T?4:0)|(f<T?8:0);if(m===0||m===15)continue;
+    const ip=(u,v)=>(T-u)/(v-u),P=[((m&1)!==((m>>1)&1))?[c+ip(a,b),r]:null,(((m>>1)&1)!==((m>>2)&1))?[c+1,r+ip(b,e)]:null,(((m>>3)&1)!==((m>>2)&1))?[c+ip(f,e),r+1]:null,((m&1)!==((m>>3)&1))?[c,r+ip(a,f)]:null];
+    const k=[0,1,2,3].filter(i=>P[i]);let pr;if(k.length===2)pr=[[k[0],k[1]]];else if(k.length===4){const ct=(a+b+e+f)/4<T;pr=m===5?(ct?[[0,1],[2,3]]:[[0,3],[1,2]]):(ct?[[0,3],[1,2]]:[[0,1],[2,3]]);}else continue;
+    let nx=(b+e-a-f)*.5*w,ny=-(f+e-a-b)*.5*h;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+    for(const [i,j] of pr){const p=toL(P[i][0],P[i][1]),q=toL(P[j][0],P[j][1]),id=fixId!=null?fixId:idf((p[2]+q[2])/2,(p[3]+q[3])/2);seg.push(p[0],p[1],q[0],q[1],nx,ny,id);}}
+  return seg;}
+// vertices: aP (x, y, 0 front .. 1 back, letter) and aN (normal x, y, kind 0 side 1 face 2 back wall, -)
+function ml113Verts(seg,caps,walls){const nS=seg.length/7,nV=nS*6+caps.length*6+walls.length*6,out=new Float32Array(nV*8);let o=0;
+  const put=(x,y,z,id,nx,ny,kd)=>{out[o++]=x;out[o++]=y;out[o++]=z;out[o++]=id;out[o++]=nx;out[o++]=ny;out[o++]=kd;out[o++]=0;};
+  for(let i=0;i<nS;i++){const s=i*7,x0=seg[s],y0=seg[s+1],x1=seg[s+2],y1=seg[s+3],nx=seg[s+4],ny=seg[s+5],id=seg[s+6];
+    put(x0,y0,0,id,nx,ny,0);put(x1,y1,0,id,nx,ny,0);put(x1,y1,1,id,nx,ny,0);put(x0,y0,0,id,nx,ny,0);put(x1,y1,1,id,nx,ny,0);put(x0,y0,1,id,nx,ny,0);}
+  const quad=(b,id,kd)=>{put(b[0],b[1],0,id,0,0,kd);put(b[2],b[1],0,id,0,0,kd);put(b[2],b[3],0,id,0,0,kd);put(b[0],b[1],0,id,0,0,kd);put(b[2],b[3],0,id,0,0,kd);put(b[0],b[3],0,id,0,0,kd);};
+  for(const c of caps)quad(c.b,c.id,1);for(const w of walls)quad(w.b,w.id,2);
+  return {data:out,nSide:nS*6,nCap:caps.length*6,nWall:walls.length*6};}
+function ml113Part(v){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v.data,gl.STATIC_DRAW);const a=gl.createVertexArray();gl.bindVertexArray(a);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,32,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,32,16);gl.bindVertexArray(null);
+  return {vao:a,buf:b,nSide:v.nSide,nCap:v.nCap,nWall:v.nWall};}
+function ml113Boxes(seg,pad){const B={};for(let i=0;i<seg.length;i+=7){const id=seg[i+6],b=B[id]||(B[id]=[1e9,1e9,-1e9,-1e9]);for(const [x,y] of [[seg[i],seg[i+1]],[seg[i+2],seg[i+3]]]){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);}}
+  return Object.keys(B).map(k=>({id:+k,b:[B[k][0]-pad,B[k][1]-pad,B[k][2]+pad,B[k][3]+pad]}));}
+function ml113Rg(){const ink=ml109Ink(),fm=ML109.look.fm,fy=q=>(q-fm[3])/(2*fm[1])+.5,ly=ink?ink.I.ly:[.33,-.33],b0=ml109Cl(fy(ly[0]),.05,.95),b1=ml109Cl(fy(ly[1]),.04,b0-.01);return [[b0,1],[b1,b0],[0,b1]];}
+// build: the name (letters, faces, back walls, letter map, pins), then each film's title as it becomes ready
+function ml113Build(){const M=ML113M;if(!MASK.t||!TI.ink)return;const fm=ML109.look.fm;
+  try{if(!M.parts.n){const it=MASK.reg['n2x2c'],I=TI.ink.n;if(!it||!I)return;const d=ml113Read(it);if(!d)return;const w=it.w,h=it.h,idf=ml113IdFn(I);
+      const seg=ml113Trace(d,w,h,fm,idf,null);if(seg.length<70)return;const caps=ml113Boxes(seg,.012);const rg=ml113Rg();M.rg=rg;
+      const walls=[{b:[-1,-1,1,1],id:40}].concat(rg.map((r,i)=>({b:[-1,2*r[0]-1,1,2*r[1]-1],id:40+i})));
+      M.parts.n=ml113Part(ml113Verts(seg,caps,walls));
+      // the letter map: which letter each inside point belongs to (by column per line, as the face shader decides)
+      const ids=new Uint8Array(w*h),ly=I.ly,colId=[0,1,2].map(L=>{const y=L===0?ly[0]+.05:L===1?(ly[0]+ly[1])/2:ly[1]-.05,a=new Uint8Array(w);for(let c=0;c<w;c++)a[c]=idf((c+.5)/w*2-1,y);return a;});
+      for(let r=0;r<h;r++){const qy=1-(r+.5)/h*2,L=qy>ly[0]?0:(qy>ly[1]?1:2),ca=colId[L];for(let c=0;c<w;c++)if(d[r*w+c]<128)ids[r*w+c]=ca[c]+1;}
+      const t=gl.createTexture();bindT(13,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,ids);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);M.idTex=t;
+      // pins: one per lit cell of a 26-wide grid over the face
+      const G=26,cs=2/G,p1=[],p3=[];let n=0;for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++){const cx=-1+cs*(gx+.5),cy=1-cs*(gy+.5),qx=cx*fm[0]+fm[2],qy=cy*fm[1]+fm[3],tx=qx*.5+.5,ty=qy*.5+.5;
+        if(tx<0||tx>=1||ty<0||ty>=1)continue;const c=Math.floor(tx*w),r=Math.floor((1-ty)*h);if(d[r*w+c]>=128)continue;const id=ids[r*w+c]-1;if(id<0)continue;const hs=(n*.618034)%1;n++;
+        p1.push(cx,cy,id,hs);for(let s=0;s<3;s++)p3.push(cx,cy,id+32*(s+1),hs);}
+      const mk=a=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return b;};M.pb1=mk(p1);M.pb3=mk(p3);M.nPin=n;M.cs=cs;
+      const pv=(ib)=>{const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,ML109.vb.box);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
+        gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,16,0);gl.vertexAttribDivisor(1,1);gl.bindVertexArray(null);return a;};M.pv1=pv(M.pb1);M.pv3=pv(M.pb3);
+      M.ok=true;ML109.dbg.mesh=[seg.length/7,caps.length,n];}
+    for(let k=0;k<8;k++){if(M.parts['w'+k]!==undefined)continue;const it=MASK.reg['w'+k+'c'];if(!it||!(TI.ink['w'+k])){continue;}const d=ml113Read(it);if(!d){continue;}
+      const seg=ml113Trace(d,it.w,it.h,fm,null,24);if(seg.length<70){M.parts['w'+k]=null;continue;}const bx=ml113Boxes(seg,.012)[0];M.parts['w'+k]=ml113Part(ml113Verts(seg,[bx],[]));}}
+  catch(e){ML109.dbg.meshErr=String(e&&e.stack||e);M.tries=99;}finally{gl.bindVertexArray(null);}}
+
+// the inside: letters (sides, faces), back walls; per line a frame (centre+half size, rotation, its y range and forward offset)
+const VS113L=`#version 300 es
+layout(location=0) in vec4 aP; layout(location=1) in vec4 aN;
+${ML109_PRJ}
+uniform vec4 uSX[3]; uniform mat3 uSR[3]; uniform vec4 uSY[3]; uniform float uLz[25]; uniform vec4 uT; uniform vec4 uDp;
+out vec3 vN; out vec2 vU; out float vZ; out float vD; flat out float vId; flat out float vK; flat out float vS;
+void main(){float id=aP.w,k=aN.z;int L;if(k>1.5)L=int(id-40.+.5);else if(id>23.5)L=0;else L=id<3.5?0:(id<12.5?1:2);L=clamp(L,0,2);
+  float z=k>1.5?1.:min(uLz[int(id+.5)]+aP.z*uT.x,.97),app=uT.y;vec3 nl=k<.5?vec3(aN.xy,0.):vec3(0.,0.,1.);vec2 xy=aP.xy,xm=xy;vec4 yb=uSY[L];
+  if(uT.z>.5){xm.x=2.-xy.x;nl.x=-nl.x;}else if(uT.z<-.5){xm.x=-2.-xy.x;nl.x=-nl.x;}
+  if(uT.w>.5){xm.y=2.*yb.y-xy.y;nl.y=-nl.y;}else if(uT.w<-.5){xm.y=2.*yb.x-xy.y;nl.y=-nl.y;}
+  vec3 lp=vec3(xm,1.-2.*z*app);vec4 sx=uSX[L];mat3 R=uSR[L];vec3 p=sx.xyz+R[2]*(yb.z*sx.w)+R*(lp*sx.w);
+  vN=nl;vU=xy;vZ=aP.z;vD=z;vId=id;vK=k;vS=-1.;vec4 P=prj(p);P.z=clamp((P.w-uDp.x)/uDp.y,-1.,1.)*P.w;gl_Position=P;}`;
+// pins: one small box per lit cell, each at its own depth (re-dealt on triplets); split into red, green, blue at three depths on hard hits
+const VS113P=`#version 300 es
+layout(location=0) in vec4 aV; layout(location=1) in vec4 aI;
+${ML109_PRJ}${ML109_FN}
+uniform vec4 uSX[3]; uniform mat3 uSR[3]; uniform vec4 uSY[3]; uniform float uLz[25]; uniform vec4 uT; uniform vec4 uPn; uniform vec4 uDp;
+out vec3 vN; out vec2 vU; out float vZ; out float vD; flat out float vId; flat out float vK; flat out float vS;
+void main(){float enc=aI.z,s=floor(enc/32.)-1.,id=mod(enc,32.);int L=id<3.5?0:(id<12.5?1:2);int fid=int(aV.w+.5);vec3 l=aV.xyz;
+  float hh=fract(sin(aI.w*78.233+uPn.y*12.9898)*43758.5453),z0=clamp(uLz[int(id+.5)]+(hh-.5)*uPn.z,.02,.8)+(s<0.?0.:(s-1.)*.1);
+  float cw=uPn.x*.88,sw=s<0.?cw:cw/3.,cx=aI.x+(s<0.?0.:(s-1.)*uPn.x/3.);float z=z0+(.5-l.z)*uT.x,app=uT.y;
+  vec3 lp=vec3(cx+l.x*sw,aI.y+l.y*cw,1.-2.*z*app);vec4 sx=uSX[L];mat3 R=uSR[L];vec3 p=sx.xyz+R[2]*(uSY[L].z*sx.w)+R*(lp*sx.w);
+  vec3 nl=fnrm(fid);vN=nl;vU=aI.xy;vZ=.5-l.z;vD=z;vId=id;vK=nl.z>.5?3.:0.;vS=s;vec4 P=prj(p);P.z=clamp((P.w-uDp.x)/uDp.y,-1.,1.)*P.w;gl_Position=P;}`;
+const FS113L=`#version 300 es
+precision highp float; layout(location=0) out vec4 oC;
+uniform sampler2D uNF; uniform sampler2D uM; uniform sampler2D uId; uniform sampler2D uSt;
+uniform vec4 uRg; uniform vec4 uFm; uniform vec4 uLt; uniform vec4 uFc; uniform vec4 uMd; uniform vec4 uT;
+in vec3 vN; in vec2 vU; in float vZ; in float vD; flat in float vId; flat in float vK; flat in float vS;
+vec3 tint(float z){return exp(-z*vec3(1.25,1.1,.85)*1.25);}
+vec3 still(float k,vec2 uv){vec2 c=vec2(mod(k,4.),floor(k/4.));return texture(uSt,(c+clamp(uv,.002,.998))/vec2(4.,2.)).rgb;}
+float msk(vec2 q){vec2 t=q*.5+.5;if(any(lessThan(t,vec2(0.)))||any(greaterThan(t,vec2(1.))))return 1.;return textureLod(uM,vec2(uRg.x+t.x*uRg.z,uRg.y+(1.-t.y)*uRg.w),0.).r;}
+void main(){vec2 L2=vec2(cos(uLt.x),sin(uLt.x));vec3 Lk=normalize(vec3(L2,.55));float st=uLt.y,fl=uLt.z;
+  vec3 key=st<.5?vec3(1.,.96,.9):vec3(.28,.28,.3),rim=(st>.5&&st<1.5)?vec3(.5,.66,1.):vec3(.1,.12,.17),fill=uFc.rgb*(st>1.5?.75:.12);vec3 c;
+  if(vK>1.5&&vK<2.5){ // the back wall: smoke, the film thrown on it by the flash, the letters' shadows
+    float app=uT.y,zb=1.-2.*app,zl=1.-2.*uMd.w*app,zs=1.-2.*.05*app;vec2 lp=L2*.55;float u=(zl-zb)/max(zs-zb,1e-3);vec2 x=vU+(lp-vU)*u;
+    float sh=1.-smoothstep(.42,.58,msk(x*uFm.xy+uFm.zw));
+    c=vec3(.028,.03,.04)*(1.-.75*sh)+(uFc.rgb*.8+.2)*fl*.45*(1.-sh)*(1.-.35*length(vU))+rim*.06;
+    if(uFc.w>=0.)c+=still(uFc.w,vU*.5+.5)*uLt.w*.8*(1.-sh);
+    c*=tint(1.)*uMd.y;oC=vec4(c,1.);return;}
+  if(vK>.5){ // a face: the letter's own picture (its film, its dots), cut to the letter
+    vec2 uv=vU*.5+.5;
+    if(vK<1.5){vec2 q=vU*uFm.xy+uFm.zw;if(msk(q)>=.5)discard;if(uMd.x<.5){vec2 t=q*.5+.5;float g=texture(uId,vec2(t.x,1.-t.y)).r*255.;if(abs(g-1.-vId)>.5)discard;}}
+    vec3 nf=vK>2.5?textureLod(uNF,uv,1.5).rgb:texture(uNF,uv).rgb;
+    if(vS>-.5)nf*=vec3(vS<.5?1.:0.,(vS>.5&&vS<1.5)?1.:0.,vS>1.5?1.:0.)*2.2;
+    c=nf*(.9+.35*fl)+fill*.2+key*.03;c*=tint(vD)*uMd.y;oC=vec4(c,1.);return;}
+  // a side: smoked black glass, the key light, the cool rim at the back edge, the film's colour as fill, the flash, a bright front edge
+  vec3 n=normalize(vN);float df=max(dot(n,Lk),0.);
+  c=vec3(.012,.013,.018)+key*.3*df+fill*(.35+.65*df)+rim*.9*smoothstep(.72,1.,vZ)+(uFc.rgb*.85+.15)*fl*(.3+.7*df)+vec3(1.,.98,.95)*(1.-smoothstep(0.,.1,vZ))*(.25+.9*df);
+  c*=tint(vD)*uMd.y;oC=vec4(c,1.);}`;
+// the glass block's faces over the inside picture: bent toward the middle at the bevels, split in colour there, a faint
+// reflection, two strip glints and their second copies off the back surface, the flash reaching the face a frame after the
+// letters and the bevels last, red ahead of blue; the inside's own light scattered in the smoke
+const FS113G=`#version 300 es
+precision highp float; layout(location=0) out vec4 oC; layout(location=1) out vec4 oM;
+uniform sampler2D uI; uniform sampler2D uNF; uniform vec4 uScr; uniform vec4 uK; uniform vec4 uFc; uniform vec4 uDz; uniform vec4 uSp; uniform vec4 uQ; uniform vec4 uF3;
+in vec3 vP; in vec2 vF; in vec3 vLp; in vec3 vLe; in vec3 vNl; in vec3 vNr; flat in int vId; flat in float vI; flat in vec2 vAB;
+void main(){vec2 uv=gl_FragCoord.xy/uScr.xy;vec3 d=normalize(vLp-vLe),n=vNl;int si=int(vI+.5);
+  vec2 e2=min(vF,1.-vF);float em=min(e2.x,e2.y),ed=1.-smoothstep(0.,.2,em),gz=1.-max(dot(-d,n),0.);
+  vec2 fs=vec2(1./max(abs(dFdx(vF.x))+abs(dFdy(vF.x)),1e-5),1./max(abs(dFdx(vF.y))+abs(dFdy(vF.y)),1e-5));
+  vec2 off=(vF-.5)*fs/uScr.xy*(-.045*ed*ed-.018*gz)*(vId==0?1.:2.2);
+  float k=clamp(ed*1.3+gz*.8+uSp.x*50.,0.,2.);vec2 sp=vec2(uSp.x*.55,0.);vec3 t0=texture(uI,uv+off).rgb,c=t0;
+  if(uQ.x>.5&&k>.06){c.r=texture(uI,uv+off*(1.-.3*k)+sp).r;c.b=texture(uI,uv+off*(1.+.4*k)-sp).b;}
+  c*=vId==0?.95:.6;
+  if(vId==0){float me=si==0?uDz.x:si==1?uDz.y:uDz.z,up=si==0?-9.:si==1?uDz.x:uDz.y,dn=si==2?-9.:si==1?uDz.z:uDz.y,lv=vF.y;
+    float s1=clamp((up-me)*1.6,0.,1.)*(1.-smoothstep(0.,.35,1.-lv)),s2=clamp((dn-me)*1.6,0.,1.)*(1.-smoothstep(0.,.18,lv))*.5;c*=1.-.7*max(s1,s2);}
+  vec3 r=reflect(d,n);float F=.04+.96*pow(gz,5.);
+  float g1=exp(-pow((r.y-.42)/.035,2.))*smoothstep(-.7,-.2,r.x)*(1.-smoothstep(.2,.6,r.x)),g2=exp(-pow((r.x+.55)/.03,2.))*smoothstep(-.6,.1,r.y)*.7;
+  float h1=exp(-pow((r.y-.47)/.045,2.))*smoothstep(-.66,-.16,r.x)*(1.-smoothstep(.24,.64,r.x))*.3,h2=exp(-pow((r.x+.49)/.04,2.))*smoothstep(-.6,.1,r.y)*.22;
+  c+=vec3(1.,.99,.97)*(g1+g2)*(.22+F)+vec3(1.,.94,.84)*(h1+h2)*(.2+F)+vec3(.05,.055,.07)*F;
+  float eb=1.-smoothstep(0.,.05,em);c+=(textureLod(uNF,vec2(.5),9.).rgb*1.3+uFc.rgb*uF3.rgb*1.7)*eb*.55+uFc.rgb*uF3.a*.08*(1.-ed);
+  if(vId==0){vec2 fu=vec2(vLp.x*.5+.5,vAB.x+(vLp.y+vAB.y)*.5);c+=textureLod(uNF,fu,4.5).rgb*.2*(1.-ed);}
+  oC=vec4(c*uK.x,uK.x);oM=vec4(0.);}`;
+
+// MASTER_LIGHT113: programs for the inside and the glass
+function ml113Progs(){const P=ML109.prog;if(P.ok113!==undefined)return P.ok113;
+  try{P.l=ml109Mk(VS113L,FS113L,'m113 letters');P.p=ml109Mk(VS113P,FS113L,'m113 pins');P.g=ml109Mk(VS110S,FS113G,'m113 glass');P.ok113=!!(P.l&&P.p&&P.g);}catch(e){P.ok113=false;ML109.dbg.prog113=String(e);}
+  return P.ok113;}
+// the flash, as it reaches each part of the block (seconds after the letters)
+function ml113Fl(dl){const x=ml109Now()-dl,a=ML113.hitR,b=ML113.prevR;if(a!=null&&x>=a)return Math.exp(-(x-a)/.035);if(b!=null&&x>=b)return Math.exp(-(x-b)/.035);return 0;}
+function ml113Frames(sl){const one=sl.length===1,rg=ML113M.rg||ml113Rg(),SX=new Float32Array(12),SR=new Float32Array(27),SY=new Float32Array(12);
+  for(let i=0;i<3;i++){const S=sl[one?0:i],Rm=S.R,a=one?0:rg[i][0],b=one?1:rg[i][1];SX.set([S.X[0],S.X[1],S.X[2],S.h],4*i);SR.set([Rm[0],Rm[3],Rm[6],Rm[1],Rm[4],Rm[7],Rm[2],Rm[5],Rm[8]],9*i);SY.set([2*a-1,2*b-1,S.oz||0,0],4*i);}
+  return {SX,SR,SY,one};}
+function ml113Interior(sl,o){const M=ML113M,P=ML109.prog;if(!M.ok||!ml113Progs()||!sl||!sl.length)return false;
+  const sc=ML113.lvl>=2?1:ML113.lvl===1?.8:.65,fw=Math.max(8,Math.ceil(W*sc)),fh=Math.max(8,Math.ceil(H*sc));
+  if(!M.fb||M.fw!==fw||M.fh!==fh){const k=m75Keep(13);try{if(M.fb){gl.deleteFramebuffer(M.fb);gl.deleteTexture(M.tex);gl.deleteRenderbuffer(M.rb);}
+      M.tex=gl.createTexture();bindT(13,M.tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,fw,fh);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      M.rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,M.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,fw,fh);
+      M.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,M.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,M.tex,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,M.rb);
+      M.fbOk=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;M.fw=fw;M.fh=fh;}finally{m75Put(k);}}
+  if(!M.fbOk)return false;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const S of sl){const b=ml109Box8(S.X,S.h,S.R);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3]);}
+  const bx0=Math.max(0,Math.floor((x0-8)*sc)),by0=Math.max(0,Math.floor((y0-8)*sc)),bx1=Math.min(fw,Math.ceil((x1+8)*sc)),by1=Math.min(fh,Math.ceil((y1+8)*sc));if(o.warm){}else if(bx1<=bx0||by1<=by0)return false;
+  const k=m75Keep(13),dt=gl.isEnabled(gl.DEPTH_TEST),dm=gl.getParameter(gl.DEPTH_WRITEMASK),df=gl.getParameter(gl.DEPTH_FUNC),cu=gl.isEnabled(gl.CULL_FACE),cc=gl.getParameter(gl.COLOR_CLEAR_VALUE),sb=gl.getParameter(gl.SCISSOR_BOX),se=gl.isEnabled(gl.SCISSOR_TEST);
+  try{gl.bindFramebuffer(gl.FRAMEBUFFER,M.fb);gl.viewport(0,0,fw,fh);gl.enable(gl.SCISSOR_TEST);if(o.warm)gl.scissor(0,0,0,0);else gl.scissor(bx0,by0,bx1-bx0,by1-by0);
+    gl.clearColor(.006,.007,.01,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
+    let dpc=0,dpr=1;{let zs=0,hm=0;for(const S of sl){zs+=S.X[2];hm=Math.max(hm,S.h);}const U0=ml109U();dpc=U0[2]-zs/sl.length;dpr=Math.max(1e-3,4*hm);}
+    const F=ml113Frames(sl),U=ml109U(),ink=ml109Ink(),fc=o.fc||[1,.95,.88],lz=ML113.lz,app=ML111.dep/1.5,th=ML112.th,fl=ml113Fl(0),flR=ml113Fl(.012),title=ML113.title>=0&&M.parts['w'+ML113.title]?ML113.title:-1;
+    const set=(p,mir,dim)=>{gl.useProgram(p);gl.uniform4f(ML113U(p,'uC0'),U[0],U[1],U[2],0);gl.uniform4f(ML113U(p,'uC1'),U[4],U[5],U[6],U[7]);gl.uniform4fv(ML113U(p,'uSX'),F.SX);gl.uniformMatrix3fv(ML113U(p,'uSR'),false,F.SR);
+      gl.uniform4fv(ML113U(p,'uSY'),F.SY);gl.uniform1fv(ML113U(p,'uLz'),lz);gl.uniform4f(ML113U(p,'uT'),th,app,mir?mir[0]:0,mir?mir[1]:0);
+      bindT(13,ML109.nf.tex);gl.uniform1i(ML113U(p,'uNF'),13);bindT(10,MASK.t);gl.uniform1i(ML113U(p,'uM'),10);bindT(12,M.idTex);gl.uniform1i(ML113U(p,'uId'),12);bindT(11,ML109.st8||ML109.nf.tex);gl.uniform1i(ML113U(p,'uSt'),11);
+      const rg=title>=0?ml109TitleR(title):(ink?ink.R:[0,0,1,1]);gl.uniform4fv(ML113U(p,'uRg'),rg);gl.uniform4fv(ML113U(p,'uFm'),ML109.look.fm);
+      gl.uniform4f(ML113U(p,'uLt'),ML109.la==null?2.3:ML109.la,ML113.setup||0,fl,flR);gl.uniform4f(ML113U(p,'uFc'),fc[0],fc[1],fc[2],ML113.film);gl.uniform4f(ML113U(p,'uMd'),title>=0?1:0,dim,0,ML113.z0||.25);
+      gl.uniform4f(ML113U(p,'uDp'),dpc,dpr,0,0);if(p===P.p)gl.uniform4f(ML113U(p,'uPn'),M.cs,ML113.tq||0,.5,0);};
+    const N=M.parts.n,T=title>=0?M.parts['w'+title]:null,walls=()=>{gl.bindVertexArray(N.vao);if(F.one)gl.drawArrays(gl.TRIANGLES,N.nSide+N.nCap,6);else gl.drawArrays(gl.TRIANGLES,N.nSide+N.nCap+6,18);};
+    const letters=()=>{if(T){gl.bindVertexArray(T.vao);gl.drawArrays(gl.TRIANGLES,0,T.nSide+T.nCap);}else{gl.bindVertexArray(N.vao);gl.drawArrays(gl.TRIANGLES,0,N.nSide+N.nCap);}};
+    set(P.l,null,1);walls();
+    if(ML113.pins&&!T){set(P.p,null,1);gl.bindVertexArray(ML113.rgb?M.pv3:M.pv1);gl.drawArraysInstanced(gl.TRIANGLES,0,36,ML113.rgb?3*M.nPin:M.nPin);}
+    else{set(P.l,null,1);letters();
+      if(ML113.walls>0){const dim=.5*ML113.walls;for(const m of [[1,0],[-1,0],[0,1],[0,-1]]){set(P.l,m,dim);letters();}}}}
+  catch(e){ML109.dbg.inErr=String(e&&e.stack||e);return false;}
+  finally{gl.bindVertexArray(null);gl.clearColor(cc[0],cc[1],cc[2],cc[3]);gl.depthMask(dm);gl.depthFunc(df);if(!dt)gl.disable(gl.DEPTH_TEST);if(cu)gl.enable(gl.CULL_FACE);gl.scissor(sb[0],sb[1],sb[2],sb[3]);if(!se)gl.disable(gl.SCISSOR_TEST);m75Put(k);}
+  return true;}
+function ml113Glass(sl,o){const P=ML109.prog.g,V=ML109.vb,M=ML113M;if(!P||!sl)return;const rg=M.rg||ml113Rg();
+  const one=sl.length===1,n=one?1:3,f=new Float32Array(16*n),ord=one?[0]:[0,1,2].sort((a,b)=>sl[a].dz-sl[b].dz);
+  ord.forEach((i,j)=>{const S=sl[i],Rm=S.R,h=S.h,a=one?0:rg[i][0],b=one?1:rg[i][1],up=[Rm[1],Rm[4],Rm[7]],nr=[Rm[2],Rm[5],Rm[8]],oy=h*(a+b-1),oz=(S.oz||0)*h;
+    f.set([S.X[0]+up[0]*oy+nr[0]*oz,S.X[1]+up[1]*oy+nr[1]*oz,S.X[2]+up[2]*oy+nr[2]*oz,h,Rm[0],Rm[3],Rm[6],b-a,Rm[1],Rm[4],Rm[7],one?1:i,Rm[2],Rm[5],Rm[8],a],16*j);});
+  const k=m75Keep(13),cu=gl.isEnabled(gl.CULL_FACE);
+  try{gl.bindBuffer(gl.ARRAY_BUFFER,V.hi);gl.bufferData(gl.ARRAY_BUFFER,f,gl.DYNAMIC_DRAW);gl.useProgram(P);gl.bindVertexArray(V.bv);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+    bindT(13,ML109.nf.tex);gl.uniform1i(ML113U(P,'uNF'),13);bindT(10,M.tex);gl.uniform1i(ML113U(P,'uI'),10);
+    const U=ml109U();gl.uniform4f(ML113U(P,'uC0'),U[0],U[1],U[2],0);gl.uniform4f(ML113U(P,'uC1'),U[4],U[5],U[6],U[7]);gl.uniform4f(ML113U(P,'uScr'),W,H,0,0);
+    gl.uniform4f(ML113U(P,'uK'),1,0,0,0);const fc=o.fc||[1,.95,.88];gl.uniform4f(ML113U(P,'uFc'),fc[0],fc[1],fc[2],0);
+    const dz=one?[0,0,0]:[sl[0].dz,sl[1].dz,sl[2].dz];gl.uniform4f(ML113U(P,'uDz'),dz[0],dz[1],dz[2],0);gl.uniform4f(ML113U(P,'uSp'),o.split||0,0,0,0);
+    gl.uniform4f(ML113U(P,'uQ'),ML113.lvl>=2||(ML113.lvl===1&&(o.split||0)>0)?1:0,0,0,0);gl.uniform4f(ML113U(P,'uF3'),ml113Fl(.033),ml113Fl(.041),ml113Fl(.052),ml113Fl(.017));
+    gl.drawArraysInstanced(gl.TRIANGLES,0,36,n);}
+  finally{gl.bindVertexArray(null);if(cu)gl.enable(gl.CULL_FACE);m75Put(k);}}
+// every frame of the open: each letter's depth, the pins, the walls, the light (angle and setup step on the 16ths; beat 3 1/2 cuts every 64th)
+function ml113Frame(t,st,TL){const q=ML109C.q,b2=TL.b2,lz=ML113.lz,tr=st.tr||null,film=st.film>=0||st.mos;let z0=film?.42:.24;
+  if(tr==='deep')z0=.66;else if(tr==='fwd')z0=.05;ML113.z0=z0;for(let i=0;i<25;i++)lz[i]=z0;
+  if(st.lf)for(let i=0;i<21;i++){if(st.lf[i]===0)lz[i]=.72;else if(st.lf[i]===2)lz[i]=.08;}
+  const pix=t>=b2+4*q&&t<b2+6*q;
+  if(pix){const kk=Math.floor((t-(b2+4*q))/(q/2));for(let i=0;i<21;i++){const lv=Math.min(i,20)/20+kk/4;lz[i]=[.72,.42,.12][Math.min(2,Math.floor(lv*3))];}}
+  for(let i=0;i<21;i++)lz[i]=Math.max(.02,lz[i]+.018*Math.sin(t*3.7+i*.9));
+  ML113.pins=pix||tr==='pins';ML113.rgb=ML113.pins&&(st.over||0)>=.6;ML113.walls=ML113.lvl>=1?(tr==='walls'?1.7:1):0;ML113.title=st.ttl>=0?st.ttl:-1;ML113.film=st.film>=0?st.film:-1;
+  const s16=Math.floor(t/q);let setup=s16%3,la=2.8-.3*(s16%8);if(t>=b2+6*q&&t<b2+8*q){const s64=Math.floor(t/(q/4));setup=s64%3;la=2.8-.3*(s64%8);}
+  if(t<TL.g0){setup=0;la=2.3;}ML109.la=la;ML113.setup=setup;ML113.tq=Math.floor(t/(q*2/3));
+  if(ML109.fc)ML113.lastFc=ML109.fc;else if(t>=TL.fall0&&ML113.lastFc)ML109.fc=ML113.lastFc;
+  if(ML113M.ok){ML111.bins=false;ML111.lfs=null;}}
 
 
 
