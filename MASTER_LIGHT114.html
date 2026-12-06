@@ -7831,7 +7831,8 @@ function ml109BackStep(C,now){const B=ML109C.B,r0=now-S97.t0,t=ml109W(r0),hc=S97
   {const o=st.slab?st.slab.off:null,q=ML109C.q,on=t>=B.dr0&&t<B.seat;ML109.sl=o?[0,1,2].map(i=>({X,h,R,dz:o[i]*4,oz:o[i]*4})):on?[{X,h,R,dz:0,oz:0}]:null;ML109.slSplit=o?.012:0;
     ML111.dep=o?1:on?Math.min(ml109Sm((t-B.dr0)/(q/4)),1-ml109Sm((t-(B.seat-q/2))/(q/2))):0;ML112.th=Math.min(.6,.1+.5*ml109Flash(t));ML112.px=o?22:0;ML113.lz.fill(.24);ML113.z0=.24;ML113.pins=!!o;ML113.rgb=false;ML113.walls=ML113.lvl>=1?1:0;ML113.title=-1;ML113.film=-1;ML113.setup=0;ML109.la=2.3;}
   C.cubes.forEach((b,i)=>{if(i===hc)return;if(t>=B.hx1){b.hide75=true;b.dimL=1;b.fa97=0;return;}const Rb=ml109B(b,'R'),a=Math.PI/2*ml109Bounce(t/B.hx1);ml109S(b,'R',m59Mul(Rb,ml109RY(a)));
-    b.hide75=false;b.dimL=0;b.fa97=0;const br0=ml109B(b,'br');ml109S(b,'br',(br0==null?1:br0)*(1-ml109Sm(t/(.6*B.hx1))));});}
+    b.hide75=false;b.dimL=0;b.fa97=0;const br0=ml109B(b,'br');ml109S(b,'br',(br0==null?1:br0)*(1-ml109Sm(t/(.6*B.hx1))));});
+  if(ML114.on){ML109.sl=null;C.cubes.forEach((b,i)=>{if(i===hc)return;b.hide75=true;b.dimL=1;b.fa97=0;});}}
 const m70Step0109=m70Step;m70Step=function(dt){const C=CON59,now=ml109Now();
   if(ML109.act&&ML109.hx0&&C.hx){const X=C.hx,f=ML109.hx0;X.phi=f.phi;X.Y=f.Y;X.vphi=0;X.vY=0;X.mode='hold';X.mAt=now;X.go=null;X.drag=false;}
   if(ML109.act>0&&S97.on&&!S97.cut&&!ML109.cap&&!ML109.want&&ml109W(now-S97.t0)>=ML109.TL.cut){ML109.want=true;S97.Tp=now-S97.t0+5;}
@@ -8199,15 +8200,17 @@ void main(){ribbon(aA.xyz,aB.xyz,aA.w,aB.w,aC.x,aQ);}`;
 const VS114N=`#version 300 es
 layout(location=0) in vec2 aQ; layout(location=1) in vec4 aS; layout(location=2) in vec4 aK;
 ${ML109_PRJ}${ML114_RIB}
-uniform vec4 uSX[3]; uniform mat3 uSR[3]; uniform vec4 uSY[3]; uniform vec4 uZ; uniform vec4 uJ; uniform vec4 uM; uniform vec4 uBB; uniform vec4 uLt;
+uniform vec4 uSX[3]; uniform mat3 uSR[3]; uniform vec4 uSY[3]; uniform vec4 uZ; uniform vec4 uJ; uniform vec4 uM; uniform vec4 uBB; uniform vec4 uLt; uniform vec4 uKo; uniform vec4 uLd;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uM.z)*43758.5453);}
 vec3 wpos(vec2 xy,float z,int L){vec4 sx=uSX[L];mat3 R=uSR[L];vec3 lp=vec3(xy,1.-2.*z);return sx.xyz+R[2]*(uSY[L].z*sx.w)+R*(lp*sx.w);}
-void main(){int kind=int(aK.x+.5);float id=aK.y;int L=id>23.5?0:(id<3.5?0:(id<12.5?1:2));vec2 a=aS.xy,b=aS.zw;float z0,z1;
+void main(){int kind=int(aK.x+.5);float id=aK.y;int L=id>23.5?0:(id<3.5?0:(id<12.5?1:2));vec2 a=aS.xy,b=aS.zw;float z0,z1;if(uKo.x>.5){kind=0;b=a;}
   if(kind==0){z0=z1=uZ.x;}else if(kind==1){z0=z1=uZ.y;}else if(kind==2){z0=uJ.x;z1=uJ.y;}else{z0=z1=uZ.x;}
   if(uM.y>0.){z0=clamp(z0+(h2(a)-.5)*uM.y,.02,.97);z1=clamp(z1+(h2(b)-.5)*uM.y,.02,.97);}
   vec3 p0=wpos(a,z0,L),p1=wpos(b,z1,L);
   // light: the outline's own facing (front edges up, back edges down) against the light
-  vec3 R2=uSR[L][2];float gl=kind==1?.6:1.;float br=uLt.z*gl;
+  float gl=kind==1?.6:1.;float br=uLt.z*gl;
+  if(kind<2&&uLd.w>0.){vec2 dd=b-a;float ll=length(dd);if(ll>1e-5){vec2 n2=vec2(-dd.y,dd.x)/ll;mat3 Rr=uSR[L];vec3 V=normalize(uC0.xyz-(p0+p1)*.5),H=normalize(uLd.xyz+V);float zs=kind==0?.7:-.7;
+    float g=max(pow(max(dot(normalize(Rr*vec3(n2*.7,zs)),H),0.),18.),pow(max(dot(normalize(Rr*vec3(-n2*.7,zs)),H),0.),18.));br+=uLd.w*g;}}
   ribbon(p0,p1,uLt.w,br,0.,aQ);
   if(uM.x>0.){float y=gl_Position.y/gl_Position.w*.5+.5;float band=floor(y*uScr.y/max(4.,uM.w));float hh=fract(sin(band*91.7+uM.z)*43758.5453);
     if(hh>.55){float sx=(hh-.55)/.45*2.-1.,px=sx*uM.x;float xs=gl_Position.x/gl_Position.w*.5*uScr.x+.5*uScr.x;float xn=clamp(xs+px,uBB.x,uBB.z);gl_Position.x=(xn/uScr.x*2.-1.)*gl_Position.w;}}}`;
@@ -8257,6 +8260,7 @@ function ml114Box(out,C,ax,E,Lt,o){// C centre, ax: three half-axis vectors; cor
   const EDG=[[4,5,0,5],[6,7,0,4],[4,6,0,3],[5,7,0,2],[0,1,1,5],[2,3,1,4],[0,2,1,3],[1,3,1,2],[0,4,3,5],[1,5,2,5],[2,6,3,4],[3,7,2,4]];
   const ff=F.map((n,i)=>{const fc=[C[0]+ (i===0?ax[2][0]:i===1?-ax[2][0]:i===2?ax[0][0]:i===3?-ax[0][0]:i===4?ax[1][0]:-ax[1][0]),C[1]+(i===0?ax[2][1]:i===1?-ax[2][1]:i===2?ax[0][1]:i===3?-ax[0][1]:i===4?ax[1][1]:-ax[1][1]),C[2]+(i===0?ax[2][2]:i===1?-ax[2][2]:i===2?ax[0][2]:i===3?-ax[0][2]:i===4?ax[1][2]:-ax[1][2])];
     return n[0]*(E[0]-fc[0])+n[1]*(E[1]-fc[1])+n[2]*(E[2]-fc[2])>0;});
+  if(o.pt){for(let i=0;i<8;i++){const fx=i&1?2:3,fy=i&2?4:5,fz=i&4?0:1;if(ff[fx]||ff[fy]||ff[fz])out.push(P[i][0],P[i][1],P[i][2],o.pt,P[i][0],P[i][1],P[i][2],o.b*1.6+o.flare*.6,0,0,0,0);}}
   for(const [a,b,f1,f2] of EDG){const v1=ff[f1],v2=ff[f2],sil=v1!==v2,hid=!v1&&!v2,m=[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2,(P[a][2]+P[b][2])/2],ne=nn([F[f1][0]+F[f2][0],F[f1][1]+F[f2][1],F[f1][2]+F[f2][2]]),V=nn([E[0]-m[0],E[1]-m[1],E[2]-m[2]]),Hh=nn([Lt[0]+V[0],Lt[1]+V[1],Lt[2]+V[2]]);
     const g=Math.pow(Math.max(0,ne[0]*Hh[0]+ne[1]*Hh[1]+ne[2]*Hh[2]),18);if(o.vis&&hid&&!o.showHidden)continue;
     out.push(P[a][0],P[a][1],P[a][2],o.w*(sil?1.7:1),P[b][0],P[b][1],P[b][2],(o.b+1.3*g+o.flare*.6)*(o.vis&&hid?.55:1),o.vis&&hid?1:0,0,0,0);}}
@@ -8270,14 +8274,14 @@ function ml114Buf(name,data){const V=ML114.vb;if(!V[name]){V[name]=gl.createBuff
 function ml114SolVao(){const V=ML114.vb;if(V.sv)return V.sv;V.si=gl.createBuffer();const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,ML109.vb.box);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,V.si);for(let i=0;i<4;i++){gl.enableVertexAttribArray(1+i);gl.vertexAttribPointer(1+i,4,gl.FLOAT,false,64,16*i);gl.vertexAttribDivisor(1+i,1);}gl.bindVertexArray(null);V.sv=a;return a;}
 // the frame: everything in wire into its own picture (with depth), laid over the page
-function ml114Render(t){const P=ML114.prog,M=ML113M;if(!ml114Progs()||!ml114FB()||!ml113Progs())return false;const S=ml114State(t),C=CON59,hc=S97.hc,wall=t<ML114T.swap,dpr=Math.max(1,W/(gl.canvas.clientWidth||W));
+function ml114Render(t,ro){const P=ML114.prog,M=ML113M;if(!ml114Progs()||!ml114FB()||!ml113Progs())return false;ro=ro||{};const S=ro.S||ml114State(t),C=CON59,hc=S97.hc,wall=ro.wall!=null?ro.wall:t<ML114T.swap,dpr=Math.max(1,W/(gl.canvas.clientWidth||W));
   const U=ml109U(),E=[U[0],U[1],U[2]],Lt=ml114Light(S.la),sl=ML114.sl||[{X:ML109.nm.X,h:ML109.nm.h,R:ML109.nm.R,dz:0,oz:0}],N=ML109.nm;
-  const dpc=U[2]-N.X[2],dpr2=Math.max(1e-3,6*N.h);
+  const dpc=U[2]-N.X[2],dpr2=Math.max(6*N.h,.95*Math.abs(dpc));
   // world lines: the helix in wire (depth-tested), the title cube and the wall (by their own faces)
   const A=[],B=[];
-  if(wall){const o=ML109.wallO||[],a=Math.PI/2*ml109Bounce((t-ML114T.fl0)/(ML114T.fl1-ML114T.fl0)),ca=Math.cos(a),sa=Math.sin(a),px=pitchX/2,py=pitchY/2;
+  if(wall){const o=ML109.wallO||[],a=ro.wallA!=null?ro.wallA:Math.PI/2*ml109Bounce((t-ML114T.fl0)/(ML114T.fl1-ML114T.fl0)),ca=Math.cos(a),sa=Math.sin(a),px=pitchX/2,py=pitchY/2;
       const R=[ca,0,sa,0,1,0,-sa,0,ca];for(const p of o){const c=[p[0],p[1],p[2]-.5*pitchX];ml114Box(B,c,ml114Ax(R,px,py,px),E,Lt,{w:1*dpr,b:.42,flare:0,vis:1,showHidden:true});}}
-  else{C.cubes.forEach((b,i)=>{if(i===hc||!b.X||!b.R)return;const h=b.h;ml114Box(A,b.X,ml114Ax(b.R,h,h,h),E,Lt,{w:1*dpr,b:.5,flare:S.flare,vis:0});});}
+  else{C.cubes.forEach((b,i)=>{if(i===hc||!b.X||!b.R)return;const h=b.h;ml114Box(A,b.X,ml114Ax(b.R,h,h,h),E,Lt,{w:1*dpr,b:.5,flare:S.flare,vis:0,pt:2.4*dpr});});}
   // the title cube (glass: its back edges dashed), or its three slabs in the fall
   {const rg=ML113M.rg||ml113Rg(),one=sl.length===1;sl.forEach((Sx,i)=>{const a=one?0:rg[i][0],b=one?1:rg[i][1],Rm=Sx.R,h=Sx.h,up=[Rm[1],Rm[4],Rm[7]],nr=[Rm[2],Rm[5],Rm[8]],oy=h*(a+b-1),oz=(Sx.oz||0)*h;
     const c=[Sx.X[0]+up[0]*oy+nr[0]*oz,Sx.X[1]+up[1]*oy+nr[1]*oz,Sx.X[2]+up[2]*oy+nr[2]*oz];ml114Box(B,c,ml114Ax(Rm,h,h*(b-a),h),E,Lt,{w:1.3*dpr,b:.62,flare:S.flare,vis:1,showHidden:true});});}
@@ -8311,10 +8315,11 @@ function ml114Render(t){const P=ML114.prog,M=ML113M;if(!ml114Progs()||!ml114FB()
     const nameLines=(hiddenPass)=>{const p=P.n;setL(p);gl.uniform4fv(ML113U(p,'uSX'),F.SX);gl.uniformMatrix3fv(ML113U(p,'uSR'),false,F.SR);gl.uniform4fv(ML113U(p,'uSY'),F.SY);
       gl.uniform4f(ML113U(p,'uZ'),S.zf,S.zb,0,0);gl.uniform4f(ML113U(p,'uJ'),S.jf,S.jb,0,0);
       let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;for(const Sx of sl){const b=ml109Box8(Sx.X,Sx.h,Sx.R);bx0=Math.min(bx0,b[0]);by0=Math.min(by0,b[1]);bx1=Math.max(bx1,b[2]);by1=Math.max(by1,b[3]);}
-      gl.uniform4f(ML113U(p,'uM'),S.tear?42*dpr:0,S.jump,S.seed,9*dpr);gl.uniform4f(ML113U(p,'uBB'),bx0,by0,bx1,by1);gl.uniform4f(ML113U(p,'uLt'),0,0,(.95+.8*S.flare),2.2*dpr);gl.uniform4f(ML113U(p,'uMd'),hiddenPass?1:0,.34,0,0);
+      gl.uniform4f(ML113U(p,'uKo'),0,0,0,0);gl.uniform4f(ML113U(p,'uLd'),Lt[0],Lt[1],Lt[2],1.1);gl.uniform4f(ML113U(p,'uM'),S.tear?42*dpr:0,S.jump,S.seed,9*dpr);gl.uniform4f(ML113U(p,'uBB'),bx0,by0,bx1,by1);gl.uniform4f(ML113U(p,'uLt'),0,0,(.95+.8*S.flare),2.2*dpr);gl.uniform4f(ML113U(p,'uMd'),hiddenPass?1:0,.34,0,0);
       const V=ML114.vb.nm,dr=(key)=>{const r=V[key];if(r&&r.n){gl.bindVertexArray(r.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,6,r.n);}};
-      if(S.pins)return;if(S.flat){if(!hiddenPass)dr('df');if(!hiddenPass&&S.cons)dr('cn');return;}
+      if(S.pins)return;if(S.flat){if(!hiddenPass){dr('df');gl.uniform4f(ML113U(p,'uKo'),1,0,0,0);gl.uniform4f(ML113U(p,'uLd'),0,0,0,0);gl.uniform4f(ML113U(p,'uLt'),0,0,1.5,3.2*dpr);dr('dj');gl.uniform4f(ML113U(p,'uKo'),0,0,0,0);}return;}
       if(S.low){dr('lf');dr('lb');dr('lj');}else{dr('df');dr('db');dr(S.mesh?'mj':'dj');}
+      if(!hiddenPass){gl.uniform4f(ML113U(p,'uKo'),1,0,0,0);gl.uniform4f(ML113U(p,'uLd'),0,0,0,0);gl.uniform4f(ML113U(p,'uLt'),0,0,1.6+.6*S.flare,3.4*dpr);dr(S.low?'lj':'dj');gl.uniform4f(ML113U(p,'uKo'),0,0,0,0);gl.uniform4f(ML113U(p,'uLt'),0,0,(.95+.8*S.flare),2.2*dpr);}
       if(!hiddenPass&&S.cons){gl.disable(gl.DEPTH_TEST);gl.uniform4f(ML113U(p,'uLt'),0,0,.5,1*dpr);dr('cn');gl.enable(gl.DEPTH_TEST);}};
     // the helix and the pins: depth-tested; visible solid, hidden dashed
     setL(P.w);gl.uniform4f(ML113U(P.w,'uMd'),0,0,0,0);gl.depthFunc(gl.LEQUAL);drawW(A,'wa');
@@ -8351,7 +8356,21 @@ function ml114In(C,now){const TL=ML109.TL,t=ml109T(),hc=S97.hc,S=ML109.seat,q=.0
     if(!ML109.pulsed){ML109.pulsed=true;try{ml104Pulse(C,now);}catch(e){}}ML109.cr={t0:now,g:ML109.grp,n0:{},until:now+1.2,done:{}};
     for(const k of ML109.films)ml109FilmOn(k,now);try{if(S80.cv)S80.cv.style.opacity='';}catch(e){}S97.T=now-S97.t0;}}
 const spinDraw0114=spinDraw;spinDraw=function(){if(ML114.on&&ML109.act>0)return spinDraw0109();return spinDraw0114.apply(this,arguments);};
-const draw0114=draw;draw=function(){const r=draw0114.apply(this,arguments);try{if(ML114.on&&ML109.act>0&&CON59.on&&S97.on&&S97.cut&&ML109.nm&&ML109.planned){const t=ml109T();if(t<ML114T.land)ml114Render(t);}}catch(e){ML109.dbg.w114r=String(e&&e.stack||e);}return r;};
+function ml114BackRO(t){const B=ML109C.B,q=ML109C.q,inHit=t>=B.hit&&t<B.hit+q/2,fl=t>=B.hit?Math.exp(-(t-B.hit)/.1):0;
+  const S={flat:false,hidden:true,low:false,mesh:false,pins:false,tear:inHit?1:0,jump:0,cons:false,zf:.16,zb:.6,jf:.16,jb:.6,flare:fl,la:2.3,seed:Math.floor(t/.125)*1.731};
+  const wall=t>=B.swap&&!!ML109.binst,wallA=t<B.fl0?-Math.PI/2:-Math.PI/2*(1-ml109Bounce((t-B.fl0)/(B.fl1-B.fl0)));return {S,wall,wallA};}
+const draw0114=draw;draw=function(){const r=draw0114.apply(this,arguments);try{if(ML114.on&&ML109.act>0&&CON59.on&&S97.on&&S97.cut&&ML109.nm&&ML109.planned){const t=ml109T();if(t<ML114T.land)ml114Render(t);}
+    else if(ML114.on&&ML109.act<0&&CON59.on&&S97.on&&!S97.cut&&ML109.nm){const t=ml109T();ml114Render(t,ml114BackRO(t));}
+    else if(!ML109.act&&!CON59.on&&!ML114.warm)ml114Warm();}catch(e){ML109.dbg.w114r=String(e&&e.stack||e);}return r;};
+function ml114Warm(){const P=ML114.prog,M=ML113M;if(ML114.warm||!ML114.nm||!P.ok||!M.ok||!ml113Progs()||!ml114FB())return;const k=m75Keep(13),se=gl.isEnabled(gl.SCISSOR_TEST),sb=gl.getParameter(gl.SCISSOR_BOX),dt=gl.isEnabled(gl.DEPTH_TEST),dm=gl.getParameter(gl.DEPTH_WRITEMASK);
+  try{gl.bindFramebuffer(gl.FRAMEBUFFER,ML114.fb);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,0,0);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
+    gl.useProgram(P.s);const sv=ml114SolVao();gl.bindBuffer(gl.ARRAY_BUFFER,ML114.vb.si);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(16),gl.DYNAMIC_DRAW);gl.bindVertexArray(sv);gl.drawArraysInstanced(gl.TRIANGLES,0,36,1);
+    gl.useProgram(ML109.prog.l);gl.bindVertexArray(M.parts.n.vao);gl.drawArrays(gl.TRIANGLES,0,6);
+    gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE);gl.useProgram(P.w);ml114Buf('wa',new Float32Array(12));gl.bindVertexArray(ML114.vb.wav);gl.drawArraysInstanced(gl.TRIANGLES,0,6,1);
+    gl.useProgram(P.n);gl.bindVertexArray(ML114.vb.nm.df.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,6,1);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(P.c);bindT(13,ML114.tex);gl.bindVertexArray(triVAO);drawTri();ML114.warm=1;}
+  catch(e){ML109.dbg.w114w=String(e&&e.stack||e);ML114.warm=-1;}
+  finally{gl.bindVertexArray(null);gl.depthMask(dm);if(!dt)gl.disable(gl.DEPTH_TEST);gl.scissor(sb[0],sb[1],sb[2],sb[3]);if(!se)gl.disable(gl.SCISSOR_TEST);m75Put(k);}}
 const m71Pass0114=m71Pass;m71Pass=function(p,fb){if(fb===null&&(p===HL.pa||p===HL.pg)&&ML114.on&&ML109.act>0&&CON59.on&&S97.on&&S97.cut&&ml109T()<ML114T.land)return;return m71Pass0114.apply(this,arguments);};
 
 
