@@ -7488,17 +7488,18 @@ float cv(float a){return clamp((a-.5)/.4,0.,1.);}
 float h1(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}
 // a plane inside the block, at depth z (0 front .. 1 back); a ray that leaves through a wall first comes back mirrored (total internal reflection)
 vec2 hit(vec3 o,vec3 d,float z,out float w){float pz=1.-2.*z*uZ.w,s=(pz-o.z)/(abs(d.z)<1e-4?-1e-4:d.z);vec3 p=o+d*max(s,0.);vec2 q=p.xy;w=1.;
+  {float f1=uQ.z;if(abs(f1-1.)<.1||abs(f1-2.)<.1)q*=1.+.5*z;}
   float sy=vAB.y;bool hm=abs(uQ.z-7.)<.1;float wm=hm?.4+1.4*uQ2.x:.6;if(uQ.y>.5||hm){if(q.x>1.){q.x=2.-q.x;w=wm;}else if(q.x<-1.){q.x=-2.-q.x;w=wm;}if(q.y>sy){q.y=2.*sy-q.y;w=wm;}else if(q.y<-sy){q.y=-2.*sy-q.y;w=wm;}}
   q=clamp(q,vec2(-1.,-sy),vec2(1.,sy));return vec2(q.x*.5+.5,vAB.x+(q.y+sy)*.5);}
 vec3 tint(float z){return exp(-z*uZ.w*vec3(1.25,1.1,.85)*1.3*uQ2.y);}
 vec3 inside(vec3 o,vec3 d){float w;vec3 c=vec3(.006,.007,.010);float fx=uQ.z;
-  if(abs(fx-7.)<.1)d.xy*=2.2;
+  if(abs(fx-7.)<.1)d.xy=d.xy*2.2+o.xy*1.2;
   if(abs(fx-4.)<.1){float we;vec2 ue=hit(o,d,uZ.x,we);vec4 a4=texture(uNF,ue);float e=abs(cv(textureLod(uNF,ue,2.5).a)-cv(a4.a));return c+a4.rgb*.06*cv(a4.a)+vec3(1.)*clamp(e*3.2,0.,1.)*(.3+1.3*uQ2.x)*we;}
   if(abs(fx-5.)<.1){float wb,wa;vec2 ub=hit(o,d,.93,wb);vec2 la=vec2(cos(uQ2.z),sin(uQ2.z))*.07;float sh=cv(texture(uNF,ub+la).a);vec3 bk=vec3(1.)*(.25+1.5*uQ2.x)*(1.-.88*sh)*wb;
     vec2 u5=hit(o,d,uZ.x,wa);float c5=cv(texture(uNF,u5).a);return mix(bk,vec3(.008),c5);}
   if(uG.y>.5){vec2 u2=hit(o,d,uZ.z,w);vec4 b=texture(uN2,u2);c+=b.rgb*cv(b.a)*tint(uZ.z)*w;vec2 u1=hit(o,d,uZ.y,w);vec4 m=texture(uN1,u1);c=mix(c,m.rgb*tint(uZ.y)*w,cv(m.a));}
   vec2 u0=hit(o,d,uZ.x,w);vec4 a=texture(uNF,u0);float ca=uG.w>.5?1.:cv(a.a);vec3 t0=uG.x>.5?vec3(1.):tint(uZ.x);
-  if(uG.z>.5){vec3 dots=vec3(0.);for(int k=0;k<4;k++){float zk=uZ.x+(float(k)-1.5)*.06;float wk;vec2 uk=hit(o,d,zk,wk);vec2 cel=floor(uk*76.);if(int(h1(cel)*4.)==k){vec4 s=texture(uNF,uk);dots+=s.rgb*cv(s.a)*tint(zk)*wk;}}
+  if(uG.z>.5){vec3 dots=vec3(0.);bool du0=abs(uQ.z-3.)<.1;for(int k=0;k<4;k++){float zk=uZ.x+(float(k)-1.5)*(du0?.16:.06);float wk;vec2 uk=hit(o,d,zk,wk);vec2 cel=floor(uk*(du0?34.:76.));if(int(h1(cel)*4.)==k&&(!du0||h1(cel+7.3)<.55)){vec4 s=texture(uNF,uk);dots+=s.rgb*cv(s.a)*tint(zk)*wk;}}
     bool du=abs(fx-3.)<.1;c=mix(c,a.rgb*(du?0.:.35)*t0*w,du?0.:ca)+dots*(du?.6+1.6*uQ2.x:.95);}
   else c=mix(c,a.rgb*t0*w,ca);
   if(uG.x>.5){float we;vec2 ue=hit(o,d,.18,we);float e=abs(cv(textureLod(uNF,ue,2.5).a)-cv(texture(uNF,ue).a));c+=vec3(.85,.88,.95)*clamp(e*2.5,0.,1.)*.8*we;}
@@ -7508,7 +7509,7 @@ void main(){vec3 d=normalize(vLp-vLe),n=vNl;int si=int(vI+.5);vec3 dr=refract(d,
   vec2 e2=min(vF,1.-vF);float em=min(e2.x,e2.y),ed=1.-smoothstep(0.,.22,em),gz=1.-max(dot(-d,n),0.);
   vec3 c=inside(vLp,dr);
   float k=abs(uQ.z-6.)<.1?2.:uQ.x>1.5?clamp(uSp.x*60.+ed*.9+gz*.6,0.,2.):uQ.x>.5?(uSp.x>0.?clamp(uSp.x*60.+ed*.9+gz*.6,0.,2.):0.):0.;
-  if(k>.04){vec3 dR=refract(d,n,1./(1.5-.035*k)),dB=refract(d,n,1./(1.5+.05*k));if(dot(dR,dR)>1e-6)c.r=inside(vLp,dR).r;if(dot(dB,dB)>1e-6)c.b=inside(vLp,dB).b;}
+  if(k>.04){vec3 dR=refract(d,n,1./(1.5-.035*k)),dB=refract(d,n,1./(1.5+.05*k));if(abs(uQ.z-6.)<.1){vec2 sv=vec2(.08,.03)*uQ2.x*1.6;dR.xy+=sv;dB.xy-=sv;}if(dot(dR,dR)>1e-6)c.r=inside(vLp,dR).r;if(dot(dB,dB)>1e-6)c.b=inside(vLp,dB).b;}
   if(vId==0){float me=si==0?uDz.x:si==1?uDz.y:uDz.z,up=si==0?-9.:si==1?uDz.x:uDz.y,dn=si==2?-9.:si==1?uDz.z:uDz.y,lv=vF.y;
     float s1=clamp((up-me)*1.6,0.,1.)*(1.-smoothstep(0.,.35,1.-lv)),s2=clamp((dn-me)*1.6,0.,1.)*(1.-smoothstep(0.,.18,lv))*.5;c*=1.-.7*max(s1,s2);}
   else c*=.8;
