@@ -7955,7 +7955,7 @@ if(/[?&#]trace\b/i.test(location.search+location.hash))(function(){
   const TR={ev:[],fr:{hold:[0,0],drop:[0,0],land:[0,0]},last:0,el:null,shown:false};ML124.tr=TR;
   const ph=()=>{try{if(OPEN.on&&(OPEN.st==='off'||OPEN.st==='hold'))return BOOT.phase==='run'?'':'hold';if(OPEN.st==='pull')return 'drop';
     if(FLY.on&&FLY.th>0&&ENT.bob&&NOW<FLY.th+ENT.bob.end+1)return 'land';}catch(e){}return '';};
-  const log=(k,d)=>{const p=ph();if(p&&TR.ev.length<400)TR.ev.push([p,k,d||'']);};
+  const log=(k,d)=>{const p=ph();if(p&&TR.ev.length<400){let o=null;try{if(FLY.th>0)o=NOW-FLY.th;}catch(e){}TR.ev.push([p,k,d||'',o]);}};
   const P=WebGL2RenderingContext.prototype,wrap=(n,f)=>{const o=P[n];P[n]=function(){const t=performance.now(),r=o.apply(this,arguments);try{f(this,arguments,r,performance.now()-t);}catch(e){}return r;};};
   wrap('linkProgram',(g,a)=>log('shader started',a[0]&&a[0]._n));
   wrap('getProgramParameter',(g,a,r,dt)=>{if(dt>2)log('shader waited '+dt.toFixed(0)+' ms',a[0]&&a[0]._n);});
@@ -7967,9 +7967,9 @@ if(/[?&#]trace\b/i.test(location.search+location.hash))(function(){
   for(const n of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'])wrap(n,(g)=>{const p=g._cur124;if(p&&!p._dr124){p._dr124=1;log('first draw',p._n);}});
   const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t){const k='_c124'+t,first=!this[k];this[k]=1;const r=gc.apply(this,arguments);if(first)log('canvas',t+' '+this.width+'x'+this.height);return r;};
   const show=()=>{const F=TR.fr,c=p=>TR.ev.filter(e=>e[0]===p).length,row=(nm,p)=>nm.padEnd(8)+' longest frame '+F[p][0].toFixed(0).padStart(4)+' ms   set-up '+c(p);
-    const bad=TR.ev.filter(e=>e[0]!=='hold').slice(0,12).map(e=>(e[0]==='land'?'landing':'drop')+': '+e[1]+' '+e[2]);
+    const bad=TR.ev.filter(e=>e[0]!=='hold').slice(0,12).map(e=>(e[3]==null?'':(e[3]>=0?'+':'')+e[3].toFixed(1)+' s  ')+e[1]+' '+e[2]);
     if(!TR.el){const e=document.createElement('div');e.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99999;pointer-events:none;font:11px/1.35 ui-monospace,Menlo,monospace;color:#ff9;background:rgba(0,0,0,.78);padding:5px 8px;border-radius:4px;white-space:pre';document.body.appendChild(e);TR.el=e;}
-    TR.el.textContent='124 ?trace\n'+row('hold','hold')+'\n'+row('drop','drop')+'\n'+row('landing','land')+'\ntransition set-up: '+(ML124.done?'done':'not done')+', '+ML124.inHold+' of '+ML124.n+' pieces in the hold, '+ML124.ms.toFixed(0)+' ms'+(ML124.late?' (hold ran out)':'')+(bad.length?'\n'+bad.join('\n'):'\nnothing set up in the drop or the landing');};
+    TR.el.textContent='124 ?trace\n'+row('hold','hold')+'\n'+row('drop','drop')+'\n'+row('landing','land')+'\ntransition set-up: '+(ML124.done?'done':'not done')+', '+ML124.inHold+' of '+ML124.n+' pieces in the hold, '+ML124.ms.toFixed(0)+' ms'+(ML124.late?' (hold ran out)':'')+(bad.length?'\nset up after the hold (time from the hit):\n'+bad.join('\n'):'\nnothing set up in the drop or the landing');};
   const f=()=>{const pn=performance.now(),p=ph();if(TR.last&&p&&TR.fr[p]){const d=pn-TR.last;if(TR.fr[p][1]>0&&d>TR.fr[p][0])TR.fr[p][0]=d;TR.fr[p][1]++;}TR.last=pn;
     if(!TR.shown&&TR.fr.land[1]>0&&!p){TR.shown=true;try{show();}catch(e){}}requestAnimationFrame(f);};requestAnimationFrame(f);
 })();
