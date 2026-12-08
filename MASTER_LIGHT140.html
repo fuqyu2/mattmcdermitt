@@ -8816,13 +8816,13 @@ window.__ml139={C139,S139,D139,G:()=>ml139Geo(),flashes:()=>S139.F.map(f=>({star
 // glass with thin green caustics; small sharp dust; real air on the GPU (advection, swirl, a multigrid pressure solve); the cursor is a fan that pulses
 // like blades, a click blows a ring of air, a hovered turn stirs the air. #dbg shows the glass, the projector, the air and the hovered ease-back =====
 const C140=(()=>{const hh=location.hash,num=(re,d,lo,hi)=>{const m=hh.match(re);return m?Math.max(lo,Math.min(hi,+m[1])):d;};
-  return {hold:/[#&]hold\b/.test(hh),glint:/[#&]noglint140\b/.test(hh)?0:num(/[#&]glint140=([\d.]+)/,1,0,4),front:num(/[#&]front=([\d.]+)/,.2,0,1),
-    leak:num(/[#&]leak=([\d.]+)/,.16,0,1),thin:num(/[#&]thin=([\d.]+)/,.18,0,1),gain:num(/[#&]gain140=([\d.]+)/,.9,0,8),fan:num(/[#&]fan=([\d.]+)/,0,0,3),wind:num(/[#&]wind=([\d.]+)/,2200,0,8000),flut:num(/[#&]flutter=([\d.]+)/,260,0,2000),gust:.5,turb:.8,dir:-7,wan:32,push:.6,grab:3,cap:.38,size:1,tsz:1.6,heavy:.6,life:9,gli:1,expo:1,foc:0,blur:1,haze:.25,lint:.6,
+  return {hold:/[#&]hold\b/.test(hh),glint:/[#&]noglint140\b/.test(hh)?0:num(/[#&]glint140=([\d.]+)/,1,0,4),front:num(/[#&]front=([\d.]+)/,.75,0,1),
+    leak:num(/[#&]leak=([\d.]+)/,.16,0,1),thin:num(/[#&]thin=([\d.]+)/,.11,0,1),gain:num(/[#&]gain140=([\d.]+)/,1.35,0,8),fan:num(/[#&]fan=([\d.]+)/,0,0,3),wind:num(/[#&]wind=([\d.]+)/,0,0,8000),flut:num(/[#&]flutter=([\d.]+)/,95,0,2000),gust:.34,turb:.96,dir:-143,wan:50,push:0,grab:10,cap:.93,size:.55,tsz:3.8,heavy:.02,life:9.5,gli:1.95,expo:.45,foc:-6,blur:.18,haze:0,lint:0,spin:/[#&]spin\b/.test(hh),
     air:!/[#&]noair\b/.test(hh),mg:num(/[#&]mg=(\d)/,2,0,4),gx:num(/[#&]grid=(\d+)/,160,64,320),motes:num(/[#&]motes=([\d.]+)/,1,.1,4),
-    caus:num(/[#&]caustic=([\d.]+)/,1,0,3),flip:/[#&]fflip\b/.test(hh)?-1:1,shut:num(/[#&]shutter=([\d.]+)/,.04,0,.2),
+    caus:num(/[#&]caustic=([\d.]+)/,1,0,3),flip:/[#&]fflip\b/.test(hh)?-1:1,shut:num(/[#&]shutter=([\d.]+)/,.12,0,.2),
     // the air (tuned on the CPU copy, Dec 8): the fan's reach (CSS px), how fast the air takes the fan's speed, how much of the cursor's speed it gets,
     // the breeze at rest (CSS px/s), how long the air keeps moving, the swirl that rolls off the jet, how fast a mote takes the air's speed
-    R:70,rate:22,fgain:.7,cap:1400,breeze:60,damp:.65,eps:.9,taup:.12,pulse:.15,pulseHz:6,stir:0,
+    R:70,rate:22,fgain:.7,cap:1400,breeze:60,damp:.25,eps:.6,taup:.54,pulse:.15,pulseHz:6,stir:0,
     keep:.15,turn:.9,maxN:128};})();
 const S140={hv:-1,seen:-9,last:-1,fAt:-9,force:null,glow:0,flash:0,dS:0,raw:0,zb:0,nC:0,pj:null,fan:{x:-1e4,y:0,dx:1,dy:0,sp:0,on:0,face:0},puffs:[],fake:null,
   dbg:{err:'',dust:'',flPk:0,ms:0,zbPk:0}};
@@ -8847,7 +8847,7 @@ ml138Hov=function(dt,now){const C=CON59,cs=C.cubes;if(!cs)return;const q=Math.PI
   const enter=hv>=0&&hv!==S140.last;S140.last=hv;
   for(let i=0;i<cs.length;i++){const c=cs[i];let a=c.hy138||0,v=c.hw138||0;const pk=i===S138.ph?1:0;c.hk138=(c.hk138||0)+(pk-(c.hk138||0))*(1-Math.exp(-dt/(pk?.12:.3)));if(c.hk138<.003&&!pk)c.hk138=0;
     c.hr138=null;
-    if(i===hv&&(enter||c.pend140)){const Q=c.q135;
+    if(C140.spin&&i===hv&&(enter||c.pend140)){const Q=c.q135;
       if(Q&&Q.on&&c.qx135){c.pend140=true;}      // rolling up or down in the name's wave: the turn waits for the roll to end, so nothing snaps
       else{c.pend140=false;if(Q&&Q.on&&c.qy135){a+=c.qy135;c.qy135=0;Q.on=0;}      // turning sideways in the wave: the hover turn carries on from where the wave has it
         const tg=(c.hr140?c.hr140.tg:q*Math.round(a/q))+q;ml140Go(c,a,c.hr140?ml140Ease(c.hr140,now).v:v,tg,now);}}
@@ -8865,7 +8865,16 @@ ml138Hov=function(dt,now){const C=CON59,cs=C.cubes;if(!cs)return;const q=Math.PI
 function ml140Box(X,R,h){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   for(let i=0;i<8;i++){const a=(i&1?1:-1)*h,b=(i&2?1:-1)*h,d=(i&4?1:-1)*h,p=m59Scr(X[0]+R[0]*a+R[1]*b+R[2]*d,X[1]+R[3]*a+R[4]*b+R[5]*d,X[2]+R[6]*a+R[7]*b+R[8]*d);
     if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];}return [x1-x0,y1-y0];}
-function ml140Hold(c,P,rho){c.zb140=0;c.dS140=0;c.g140=0;const a=c.hy138||0,q=Math.PI/2;if(!C140.hold||!a||!c.X||!c.R||!P||!P.M)return;const ar=q*Math.round(a/q);if(Math.abs(a-ar)<1e-5)return;
+function ml140Hold(c,P,rho){ml140Hold0(c,P,rho);ml140Fwd(c);}
+// ---- hover (Matt, Dec 8: "come forward a very little bit with max easing. do not have edges overlap"): the pointed-at cube slides toward you along your
+// line of sight (same spot on screen, a touch bigger), 0.9 s quintic in-out each way; the step is capped so its outline grows by under 45% of the gap to its nearest neighbour
+function ml140Fwd(c){const C=CON59,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-(c.fwt140||now)));c.fwt140=now;
+  const on=C.on&&C.ph==='up'&&S139.hv>=0&&C.cubes&&C.cubes[S139.hv]===c;let u=c.fw140||0;u=Math.max(0,Math.min(1,u+(on?1:-1)*dt/.9));c.fw140=u;
+  if(!(u>0)||!c.X||!c.h)return;const e=u<.5?16*u*u*u*u*u:1-Math.pow(-2*u+2,5)/2,s=ml127Scr(c);let g=1e9;
+  for(const o of C.cubes){if(o===c||!o.X||o.hide75||!o.h)continue;const t=ml127Scr(o),d=Math.max(Math.abs(t.x-s.x),Math.abs(t.y-s.y))-s.r-t.r;if(d<g)g=d;}
+  const tm=Math.min(.04,g<1e8?Math.max(0,.45*g)/(s.r+.45*Math.max(0,g)):.04),t=tm*e,E=m59Eye(),X=c.X;if(!(t>0))return;
+  c.X=[E[0]+(X[0]-E[0])*(1-t),E[1]+(X[1]-E[1])*(1-t),E[2]+(X[2]-E[2])*(1-t)];}
+function ml140Hold0(c,P,rho){c.zb140=0;c.dS140=0;c.g140=0;const a=c.hy138||0,q=Math.PI/2;if(!C140.hold||!a||!c.X||!c.R||!P||!P.M)return;const ar=q*Math.round(a/q);if(Math.abs(a-ar)<1e-5)return;
   const R0=m59Mul(P.M,m59Rot(P.tw+(c.qy135||0)+(c.ry138||0)+ar,rho*Math.PI/2+(c.qx135||0))),X=c.X,b0=ml140Box(X,R0,c.h),E=m59Eye();
   const at=t=>[E[0]+(X[0]-E[0])*(1+t),E[1]+(X[1]-E[1])*(1+t),E[2]+(X[2]-E[2])*(1+t)],f=t=>{const b=ml140Box(at(t),c.R,c.h);return Math.max(b[0]/b0[0],b[1]/b0[1]);};
   const f0=f(0);c.g140=f0-1;if(f0<=1)return;let lo=0,hi=.05;while(f(hi)>1&&hi<8)hi*=2;
@@ -8988,7 +8997,7 @@ const DV140='#version 300 es\nprecision highp float; precision highp int; precis
  '  if(rn(i,8)>uT2.x) return;\n'+
  '  vec4 s=texelFetch(uS,ivec2(i%uN.z,i/uN.z),0); vec2 x=s.xy; float t=uT.x, w=wt(i);\n'+
  '  float lf=fract(lph(i,t,uY.w)), fade=smoothstep(0.,.12,lf)*smoothstep(1.,.82,lf); if(fade<=0.) return;\n'+
- '  float z=zOf(i,uG.w); bool fr=z<0.;\n'+
+ '  float z=zOf(i,uG.w); bool fr=z<0.; if(!fr&&uN.w==2) return;\n'+
  '  float Zm=fr?uG.x+uG.y-z*uG.z:uG.x-uG.y-z*2.*uG.y, q=(uE.z-Zm)/uE.z;\n'+
  '  vec3 M=vec3(uE.x+((x.x-uR.x*.5)/uK.x+uK.z-uE.x)*q, uE.y+((x.y-uR.y*.5)/uK.y+uK.w-uE.y)*q, Zm);\n'+
  '  vec3 d=M-uP0.xyz; float L=length(d); vec3 dn=d/L; float cs=dot(dn,uP1.xyz), cone=smoothstep(uP0.w,uP1.w,cs); if(cone<=0.) return;\n'+
@@ -9110,17 +9119,17 @@ addEventListener('pointerdown',e=>{try{if(!e.isPrimary||!C140.air||!(C140.fan>0)
   if(S140.puffs.length>4)S140.puffs.shift();}catch(_){}},{passive:true,capture:true});
 const TB140=performance.now()/1000;
 ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min(.05,Math.max(0,now-(D.at||now)));D.at=now;ml139Flash();
-  const hf=C.hf==null?1:C.hf;let why='';
-  if(!(C139.dust>0))why='off (#nodust)';else if(!C.on||C.ph!=='up')why='wall not up';else if(S95.lvl>=2)why='off at quality level 2';else if(ML109.act)why='name sequence playing';
-  else if(!C.cubes)why='no cubes';else if(!(WLL.on||C137.on))why='phone helix without 137';else if(!(hf>0))why='fading in';else if(!C140.air)why='off (#noair)';
+  const hf=S140.main?S140.mainK:C.hf==null?1:C.hf;let why='';
+  const mn=S140.main;if(!(C139.dust>0))why='off (#nodust)';else if(!mn&&(!C.on||C.ph!=='up'))why='wall not up';else if(S95.lvl>=2)why='off at quality level 2';else if(ML109.act)why='name sequence playing';
+  else if(!mn&&!C.cubes)why='no cubes';else if(!mn&&!(WLL.on||C137.on))why='phone helix without 137';else if(!(hf>0))why='fading in';else if(!C140.air)why='off (#noair)';
   S139.dbg.gate=why||(S95.lvl>=1?'on, half the motes (quality level 1)':'on');
   if(why){S139.dbg.drawn=0;S139.dbg.lit=0;S140.dbg.dust=why;return;}
-  const G=S139.G||ml139Geo();if(!G)return;const J=ml140Proj(now,G),t0=performance.now();
+  const G=S140.main?ml140MainGeo():S139.G||ml139Geo();if(!G)return;const J=ml140Proj(now,G),t0=performance.now();
   let n=Math.max(600,Math.min(12000,Math.round(4200*CW*CH/(1920*1080)*C139.dust*C140.motes))),cyc=C140.mg;if(S95.lvl>=1){n=n>>1;cyc=Math.min(cyc,1);}
   const k=ml140Keep(),A=A140;
   try{gl.activeTexture(gl.TEXTURE13);if(!ml140Setup(n)){S140.dbg.dust='none: '+A.why;return;}
     gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.bindVertexArray(A.vao);
-    const cs=C.cubes,Om=ml138Om(),scr=[],nb=[];
+    const cs=S140.main?[]:C.cubes,Om=ml138Om(),scr=[],nb=[];
     for(let i=0;i<cs.length;i++){const c=cs[i];if(!c.X||c.hide75||!c.hx)continue;const s=ml127Scr(c);
       if(!(s.x+s.r<-s.r||s.x-s.r>W+s.r||s.y+s.r<-s.r||s.y-s.r>H+s.r)){const sw=(c.ro138?Om:0)+(c.hw138||0);if(Math.abs(sw)>.01)scr.push({x:s.x,y:s.y,r:s.r,sw});nb.push({c,s,d:Math.hypot(s.x-W/2,s.y-H/2)});}}
     if(D138.kOpen>0){S140.puffs.push({x:W/2,y:H/2,t0:now,A:120*W/Math.max(1,CW)*D138.kOpen});D138.kOpen=0;}
@@ -9160,7 +9169,7 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
     gl.uniform4f(U.uG,G.Z0,G.h,.4*Math.max(.1,E[2]-G.Z0-G.h),C140.front);
     gl.uniform4f(U.uP0,J.P[0],J.P[1],J.P[2],J.cM);gl.uniform4f(U.uP1,J.A[0],J.A[1],J.A[2],J.cI);gl.uniform4f(U.uP2,J.U[0],J.U[1],J.U[2],J.tanM);gl.uniform4f(U.uP3,J.V[0],J.V[1],J.V[2],J.sh);
     gl.uniform4fv(U.uPt,new Float32Array(J.pt.flat()));gl.uniform4f(U.uT,now-TB140,C140.gain*hf,C140.leak,C140.caus);gl.uniform4f(U.uT2,C140.thin,.12*G.Wh,C140.flip,C140.cap);
-    gl.uniform4i(U.uN,n,nc,A.tw,C140.cubes===0?1:0);
+    gl.uniform4i(U.uN,n,nc,A.tw,C140.cubes===0?1:S140.main?2:0);
     {const kk=W/Math.max(1,CW),WO=S140.wo||[0,0];gl.uniform4f(U.uX,C140.gli,C140.expo/48,C140.blur*kk,C140.foc);gl.uniform4f(U.uY,C140.haze,C140.lint,WO[0],C140.life);
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);
     if(C140.haze>0){const Z=P.hz.u;gl.useProgram(P.hz.p);gl.uniform2f(Z.uR,W,H);gl.uniform4f(Z.uE,E[0],E[1],E[2],0);gl.uniform4f(Z.uK,CAM.kx,G.ky,NAV.x,NAV.y);gl.uniform4f(Z.uG,G.Z0,G.h,.4*Math.max(.1,E[2]-G.Z0-G.h),C140.front);
@@ -9184,19 +9193,28 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
 // ---- the wind: speed, gusts, direction and its wander (all live from the control panel)
 function ml140Wind(tt,kk){const an=(C140.wan*Math.PI/180)*ml140N(tt,[.043,.097,.151],[0,2.3,4.1])+C140.dir*Math.PI/180,gs=Math.max(.05,1+C140.gust*ml140N(tt,[.37,.61,1.13],[1,3,5])),sp=C140.wind*kk*gs;return [Math.cos(an)*sp,Math.sin(an)*sp];}
 // ---- the dust control panel (Matt, Dec 8: "give me sliders and controls"): every dust and wind dial, live; kept between visits; Copy gives the values
+// ---- the dust from the first drop (Matt, Dec 8: "the dust should be loaded right after the first drop"): on the main wall it starts at the opening's hit
+// and fades up over 1.2 s; only the motes in front of the wall show there (the wall is solid). The helix keeps drawing its own once it is up
+function ml140MainGeo(){const E=m59Eye(),Z0=0,k0=E[2]/Math.max(1e-3,E[2]-Z0),ky=CAM.ky||CAM.kx,O=m59Wld(W/2,H/2,Z0);
+  return {E,Z0,h:TX,hm:TX,Wh:(W/2)/(CAM.kx*k0),Hh:(H/2)/(ky*k0),O:[O[0],O[1],Z0],L:[],ky};}
+{const mf=m59Front;m59Front=function(){const r=mf.apply(this,arguments);try{const C=CON59;
+  if(C.on&&C.ph==='up')return r;
+  const th=FLY.th>0?FLY.th:OPEN.t1;if(BOOT.phase!=='run'||mode!=='run'||(typeof PLY!=='undefined'&&PLY.on)||!(th>0)||NOW<th)return r;
+  const nw=performance.now()/1000;if(nw-(S140.mainAt||0)<.004)return r;S140.mainAt=nw;forceDraw=Math.max(forceDraw,1);
+  S140.main=true;S140.mainK=m59E(Math.min(1,(NOW-th)/1.2));try{ml138Dust();}finally{S140.main=false;}}catch(e){S140.dbg.err='main dust: '+(e&&e.message);}return r;};}
 (()=>{const L=[['wind','Wind speed',0,8000,10],['push','Direct push',0,3,.01],['flut','Flutter',0,2000,5],['gust','Gusts',0,1.5,.01],['turb','Swirl',0,3,.01],
   ['dir','Direction (deg)',-180,180,1],['wan','Direction wander (deg)',0,120,1],['grab','Air grip',0,20,.1],['damp','Air keeps moving (s)',.05,5,.05],['eps','Eddies',0,4,.05],
   ['taup','Dust lag (s)',.01,1.5,.01],['gain','Brightness',0,6,.05],['cap','Max brightness',.02,1.6,.01],['size','Dust size',.3,5,.05],['thin','Fullness',0,1,.01],
   ['front','In front of TVs',0,1,.01],['shut','Shutter flicker',0,.2,.005],
   ['tsz','Turbulence size',.3,6,.05],['heavy','Heavy flakes sink',0,3,.01],['life','Mote life (s)',2,30,.5],['gli','Glints',0,3,.01],['expo','Shutter streak (x 1/48)',0,4,.05],
   ['foc','Focus (0 = wall)',-6,2,.05],['blur','Lens blur',0,4,.02],['haze','Beam haze',0,2,.01],['lint','Lint fibers',0,3,.01]];
-  try{const sv=JSON.parse(localStorage.getItem('ml140dust2')||'{}');for(const k in sv)if(L.some(r=>r[0]===k)||k==='cubes')C140[k]=+sv[k];}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem('ml140dust3')||'{}');for(const k in sv)if(L.some(r=>r[0]===k)||k==='cubes')C140[k]=+sv[k];}catch(e){}
   const mk=()=>{if(!document.body){setTimeout(mk,200);return;}const p=document.createElement('div');p.id='dust140';
     p.style.cssText='position:fixed;right:10px;top:10px;z-index:2147483646;background:rgba(0,0,0,.78);color:#ddd;font:11px/1.3 monospace;padding:8px 10px;border:1px solid #444;border-radius:6px;width:260px;max-height:92vh;overflow:auto;user-select:none';
     const hd=document.createElement('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px';
     hd.innerHTML='<b>DUST</b><span><button data-a=c>Copy</button> <button data-a=r>Reset</button> <button data-a=h>Hide</button></span>';p.appendChild(hd);
     const body=document.createElement('div');p.appendChild(body);const D={};L.forEach(r=>D[r[0]]=C140[r[0]]);const ins={};
-    const save=()=>{const o={};L.forEach(r=>o[r[0]]=C140[r[0]]);try{localStorage.setItem('ml140dust2',JSON.stringify(o));}catch(e){}};
+    const save=()=>{const o={};L.forEach(r=>o[r[0]]=C140[r[0]]);try{localStorage.setItem('ml140dust3',JSON.stringify(o));}catch(e){}};
     L.forEach(([k,lab,lo,hi,st])=>{const row=document.createElement('label');row.style.cssText='display:block;margin:3px 0';const v=document.createElement('span');v.style.float='right';
       const i=document.createElement('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=C140[k];i.style.cssText='width:100%;margin:1px 0';
       const sh=()=>{v.textContent=k==='front'?Math.round(C140[k]*100)+'%':(+C140[k]).toFixed(st<1?2:0);};sh();
@@ -9205,7 +9223,7 @@ function ml140Wind(tt,kk){const an=(C140.wan*Math.PI/180)*ml140N(tt,[.043,.097,.
       if(a==='h'){const h=body.style.display==='none';body.style.display=h?'':'none';e.target.textContent=h?'Hide':'Show';}
       if(a==='r'){L.forEach(r=>{C140[r[0]]=D[r[0]];ins[r[0]].i.value=D[r[0]];ins[r[0]].sh();});save();}
       if(a==='c'){const t=L.map(r=>r[0]+'='+(+C140[r[0]]).toFixed(3)).join(' ');try{navigator.clipboard.writeText(t);}catch(_){}e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1200);}});
-    {const cr=document.createElement('label');cr.style.cssText='display:flex;gap:6px;align-items:center;margin:6px 0 2px;cursor:pointer';const cb=document.createElement('input');cb.type='checkbox';cb.checked=C140.cubes!==0;cr.appendChild(cb);cr.appendChild(document.createTextNode('Cubes on'));cb.addEventListener('change',()=>{C140.cubes=cb.checked?1:0;try{const o=JSON.parse(localStorage.getItem('ml140dust2')||'{}');o.cubes=C140.cubes;localStorage.setItem('ml140dust2',JSON.stringify(o));}catch(e){}try{forceDraw=1;}catch(e){}});body.insertBefore(cr,body.firstChild);}
+    {const cr=document.createElement('label');cr.style.cssText='display:flex;gap:6px;align-items:center;margin:6px 0 2px;cursor:pointer';const cb=document.createElement('input');cb.type='checkbox';cb.checked=C140.cubes!==0;cr.appendChild(cb);cr.appendChild(document.createTextNode('Cubes on'));cb.addEventListener('change',()=>{C140.cubes=cb.checked?1:0;try{const o=JSON.parse(localStorage.getItem('ml140dust3')||'{}');o.cubes=C140.cubes;localStorage.setItem('ml140dust3',JSON.stringify(o));}catch(e){}try{forceDraw=1;}catch(e){}});body.insertBefore(cr,body.firstChild);}
     ['pointerdown','pointermove','wheel','click'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()));document.body.appendChild(p);};mk();
   // cubes off: the wall and every glass box skip their draws (Matt, Dec 8: "give me cubes on off check box")
   setTimeout(()=>{const md=m71Draw;m71Draw=function(L,sd){if(C140.cubes===0){try{ml138Dust();}catch(e){}return;}return md(L,sd);};const wp=wallPass;wallPass=function(){if(C140.cubes===0)return;return wp.apply(this,arguments);};
