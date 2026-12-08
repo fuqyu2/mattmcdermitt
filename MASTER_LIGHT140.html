@@ -8816,7 +8816,7 @@ window.__ml139={C139,S139,D139,G:()=>ml139Geo(),flashes:()=>S139.F.map(f=>({star
 // glass with thin green caustics; small sharp dust; real air on the GPU (advection, swirl, a multigrid pressure solve); the cursor is a fan that pulses
 // like blades, a click blows a ring of air, a hovered turn stirs the air. #dbg shows the glass, the projector, the air and the hovered ease-back =====
 const C140=(()=>{const hh=location.hash,num=(re,d,lo,hi)=>{const m=hh.match(re);return m?Math.max(lo,Math.min(hi,+m[1])):d;};
-  return {hold:!/[#&]nohold\b/.test(hh),glint:/[#&]noglint140\b/.test(hh)?0:num(/[#&]glint140=([\d.]+)/,1,0,4),front:num(/[#&]front=([\d.]+)/,.2,0,1),
+  return {hold:/[#&]hold\b/.test(hh),glint:/[#&]noglint140\b/.test(hh)?0:num(/[#&]glint140=([\d.]+)/,1,0,4),front:num(/[#&]front=([\d.]+)/,.2,0,1),
     leak:num(/[#&]leak=([\d.]+)/,.16,0,1),thin:num(/[#&]thin=([\d.]+)/,.18,0,1),gain:num(/[#&]gain140=([\d.]+)/,.9,0,8),fan:num(/[#&]fan=([\d.]+)/,0,0,3),wind:num(/[#&]wind=([\d.]+)/,2200,0,8000),flut:num(/[#&]flutter=([\d.]+)/,260,0,2000),gust:.5,turb:.8,dir:-7,wan:32,push:.6,grab:3,cap:.38,size:1,tsz:1.6,heavy:.6,life:9,gli:1,expo:1,foc:0,blur:1,haze:.25,lint:.6,
     air:!/[#&]noair\b/.test(hh),mg:num(/[#&]mg=(\d)/,2,0,4),gx:num(/[#&]grid=(\d+)/,160,64,320),motes:num(/[#&]motes=([\d.]+)/,1,.1,4),
     caus:num(/[#&]caustic=([\d.]+)/,1,0,3),flip:/[#&]fflip\b/.test(hh)?-1:1,shut:num(/[#&]shutter=([\d.]+)/,.04,0,.2),
