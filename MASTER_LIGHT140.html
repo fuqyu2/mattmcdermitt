@@ -8817,7 +8817,7 @@ window.__ml139={C139,S139,D139,G:()=>ml139Geo(),flashes:()=>S139.F.map(f=>({star
 // like blades, a click blows a ring of air, a hovered turn stirs the air. #dbg shows the glass, the projector, the air and the hovered ease-back =====
 const C140=(()=>{const hh=location.hash,num=(re,d,lo,hi)=>{const m=hh.match(re);return m?Math.max(lo,Math.min(hi,+m[1])):d;};
   return {hold:!/[#&]nohold\b/.test(hh),glint:/[#&]noglint140\b/.test(hh)?0:num(/[#&]glint140=([\d.]+)/,1,0,4),front:num(/[#&]front=([\d.]+)/,.2,0,1),
-    leak:num(/[#&]leak=([\d.]+)/,.16,0,1),thin:num(/[#&]thin=([\d.]+)/,.32,0,1),gain:num(/[#&]gain140=([\d.]+)/,.9,0,8),fan:num(/[#&]fan=([\d.]+)/,0,0,3),wind:num(/[#&]wind=([\d.]+)/,2200,0,8000),flut:num(/[#&]flutter=([\d.]+)/,260,0,2000),
+    leak:num(/[#&]leak=([\d.]+)/,.16,0,1),thin:num(/[#&]thin=([\d.]+)/,.32,0,1),gain:num(/[#&]gain140=([\d.]+)/,.9,0,8),fan:num(/[#&]fan=([\d.]+)/,0,0,3),wind:num(/[#&]wind=([\d.]+)/,2200,0,8000),flut:num(/[#&]flutter=([\d.]+)/,260,0,2000),gust:.5,turb:.8,dir:-7,wan:32,push:.6,grab:3,cap:.38,size:1,
     air:!/[#&]noair\b/.test(hh),mg:num(/[#&]mg=(\d)/,2,0,4),gx:num(/[#&]grid=(\d+)/,160,64,320),motes:num(/[#&]motes=([\d.]+)/,1,.1,4),
     caus:num(/[#&]caustic=([\d.]+)/,1,0,3),flip:/[#&]fflip\b/.test(hh)?-1:1,shut:num(/[#&]shutter=([\d.]+)/,.04,0,.2),
     // the air (tuned on the CPU copy, Dec 8): the fan's reach (CSS px), how fast the air takes the fan's speed, how much of the cursor's speed it gets,
@@ -8993,7 +8993,7 @@ const DV140='#version 300 es\nprecision highp float; precision highp int; precis
  '        float c1=abs(sin(qq.x*7.3+qq.y*2.9+t*.37)+sin(qq.y*9.1-qq.x*3.3-t*.29+a*1.7)), c2=abs(sin(qq.x*13.7-qq.y*5.1-t*.23)+sin(qq.y*15.9+qq.x*6.7+t*.31));\n'+
  '        float cau=exp(-c1*7.)+.6*exp(-c2*9.); tr=mix(uT.z*vec3(.55,1.,.6)*(.25+2.6*uT.w*cau),vec3(1.),op); } } }\n'+
  '  float sz=.8+1.6*pow(rn(i,5),1.6), g=min(1.,(.62+.38*(sz-.8)/1.6)*(.85+.3*rn(i,6))), tw=.82+.18*sin(6.2832*rn(i,7)+t*(.6+1.4*rn(i,11)));\n'+
- '  vC=min(lamp*tr*(cone*pt*ph*uP3.w*g*tw*uT.y),vec3(.38)); if(max(vC.r,max(vC.g,vC.b))<.002) return;\n'+
+ '  vC=min(lamp*tr*(cone*pt*ph*uP3.w*g*tw*uT.y),vec3(uT2.w)); if(max(vC.r,max(vC.g,vC.b))<.002) return;\n'+
  '  gl_Position=vec4(x/uR*2.-1.,0.,1.); gl_PointSize=max(1.,sz*uE.w); }';
 const DF140='#version 300 es\nprecision mediump float; in vec3 vC; out vec4 o;\n'+
  'void main(){ vec2 d=gl_PointCoord*2.-1.; float r=dot(d,d); if(r>1.) discard; o=vec4(vC*(1.-.55*r),0.); }';
@@ -9081,7 +9081,7 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
       {const jx=F.x-(F.px==null?F.x:F.px),jy=F.y-(F.py==null?F.y:F.py),ok=F.on&&F.wasOn&&Math.hypot(jx,jy)<600*W/Math.max(1,CW);gl.uniform4f(P.adv.u.uF3,ok?F.px:F.x,ok?F.py:F.y,0,0);F.px=F.x;F.py=F.y;F.wasOn=F.on;}      // (the fan swept along its path since the last frame, so the push doesn't depend on the frame rate)
       scr.sort((p,q)=>Math.abs(q.sw)-Math.abs(p.sw));const ns=Math.min(16,scr.length),SW=new Float32Array(64);for(let j=0;j<ns;j++){const o=scr[j];SW[4*j]=o.x;SW[4*j+1]=o.y;SW[4*j+2]=o.r;SW[4*j+3]=o.sw;}
       gl.uniform4fv(P.adv.u.uSw,SW);gl.uniform1i(P.adv.u.uNs,ns);gl.uniform1f(P.adv.u.uKs,C140.stir);
-      {const kk=W/Math.max(1,CW),tt=now-TB140,an=.55*ml140N(tt,[.043,.097,.151],[0,2.3,4.1])-.12,gs=Math.max(.35,1+.5*ml140N(tt,[.37,.61,1.13],[1,3,5])),sp=C140.wind*kk*gs;gl.uniform4f(P.adv.u.uWd,Math.cos(an)*sp,Math.sin(an)*sp,.8*C140.wind*kk,3.);gl.uniform4f(P.adv.u.uWt,tt,0,0,0);}ml140Tri();      // (Matt, Dec 8: a strong gusty wind of its own, swirling; no cursor fan)
+      {const kk=W/Math.max(1,CW),tt=now-TB140,w=ml140Wind(tt,kk);gl.uniform4f(P.adv.u.uWd,w[0],w[1],C140.turb*C140.wind*kk,C140.grab);gl.uniform4f(P.adv.u.uWt,tt,0,0,0);}ml140Tri();      // (Matt, Dec 8: a strong gusty wind of its own, swirling; no cursor fan)
       ml140Pass(P.curl,A.curlF,gx,gy);ml140Tx(13,A.vel[1-a],P.curl.u.uV);gl.uniform2f(P.curl.u.uH,cw,ch);ml140Tri();
       ml140Pass(P.vort,A.velF[a],gx,gy);ml140Tx(13,A.vel[1-a],P.vort.u.uV);ml140Tx(14,A.curl,P.vort.u.uC);gl.uniform4f(P.vort.u.uH,cw,ch,dt,C140.eps);ml140Tri();
       const L0=A.lv[0];ml140Pass(P.div,L0.rF,gx,gy);ml140Tx(13,A.vel[a],P.div.u.uV);gl.uniform2f(P.div.u.uH,cw,ch);ml140Tri();
@@ -9095,7 +9095,7 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
       const pf=new Float32Array(16);S140.puffs.slice(-4).forEach((p,j)=>{pf[4*j]=p.x;pf[4*j+1]=p.y;pf[4*j+2]=p.t0-TB140;pf[4*j+3]=p.A;});
       ml140Pass(P.pt,A.partF[1-A.pc],A.tw,A.th);ml140Tx(13,A.part[A.pc],P.pt.u.uS);ml140Tx(14,A.vel[A.cur],P.pt.u.uV);gl.uniform4f(P.pt.u.uR,W,H,dt,C140.taup);
       gl.uniform4f(P.pt.u.uD,W/Math.max(1,CW),now-TB140,n,A.tw);gl.uniform4fv(P.pt.u.uPf,pf);gl.uniform1f(P.pt.u.uFr,C140.front);
-      {const kk=W/Math.max(1,CW),tt=now-TB140,an=.55*ml140N(tt,[.043,.097,.151],[0,2.3,4.1])-.12,gs=Math.max(.35,1+.5*ml140N(tt,[.37,.61,1.13],[1,3,5])),sp=C140.wind*kk*gs;gl.uniform4f(P.pt.u.uWp,Math.cos(an)*sp*.6,Math.sin(an)*sp*.6,C140.flut*kk,0);}
+      {const kk=W/Math.max(1,CW),w=ml140Wind(now-TB140,kk);gl.uniform4f(P.pt.u.uWp,w[0]*C140.push,w[1]*C140.push,C140.flut*kk,0);}
       ml140Tri();A.pc=1-A.pc;}      // (the wind pushes each mote straight too, so the dust always rides it)
     // the cubes for the draw: nearest the middle first
     nb.sort((p,q)=>p.d-q.d);const nc=Math.min(S95.lvl>=1?48:C140.maxN,nb.length),CD=A.cdat;S140.nC=nb.length;
@@ -9105,10 +9105,10 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
     // the draw
     const U=P.draw.u,E=G.E;gl.bindFramebuffer(gl.FRAMEBUFFER,k.fb);gl.viewport(0,0,W,H);gl.useProgram(P.draw.p);
     ml140Tx(13,A.part[A.pc],U.uS);ml140Tx(14,A.cd,U.uCd);ml140Tx(15,atlasT,U.uAt);
-    gl.uniform2f(U.uR,W,H);gl.uniform4f(U.uE,E[0],E[1],E[2],W/Math.max(1,CW));gl.uniform4f(U.uK,CAM.kx,G.ky,NAV.x,NAV.y);
+    gl.uniform2f(U.uR,W,H);gl.uniform4f(U.uE,E[0],E[1],E[2],W/Math.max(1,CW)*C140.size);gl.uniform4f(U.uK,CAM.kx,G.ky,NAV.x,NAV.y);
     gl.uniform4f(U.uG,G.Z0,G.h,.4*Math.max(.1,E[2]-G.Z0-G.h),C140.front);
     gl.uniform4f(U.uP0,J.P[0],J.P[1],J.P[2],J.cM);gl.uniform4f(U.uP1,J.A[0],J.A[1],J.A[2],J.cI);gl.uniform4f(U.uP2,J.U[0],J.U[1],J.U[2],J.tanM);gl.uniform4f(U.uP3,J.V[0],J.V[1],J.V[2],J.sh);
-    gl.uniform4fv(U.uPt,new Float32Array(J.pt.flat()));gl.uniform4f(U.uT,now-TB140,C140.gain*hf,C140.leak,C140.caus);gl.uniform4f(U.uT2,C140.thin,.12*G.Wh,C140.flip,0);
+    gl.uniform4fv(U.uPt,new Float32Array(J.pt.flat()));gl.uniform4f(U.uT,now-TB140,C140.gain*hf,C140.leak,C140.caus);gl.uniform4f(U.uT2,C140.thin,.12*G.Wh,C140.flip,C140.cap);
     gl.uniform4i(U.uN,n,nc,A.tw,0);
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);gl.drawArrays(gl.POINTS,0,n);
     S139.dbg.drawn=n;S139.dbg.lit=-1;S138.dbg.dust=n;S140.dbg.dust=n+' motes, air '+gx+'x'+gy+', '+cyc+' V-cycle'+(cyc===1?'':'s');}
@@ -9124,6 +9124,29 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
       '\nfan: '+(F.on?'on, '+Math.round(F.sp)+' px/s, push '+Math.round(F.U/Math.max(1e-3,W/Math.max(1,CW)))+' px/s':'off')+'   puffs '+S140.puffs.length+(dv?'   divergence left '+(100*dv.rms).toFixed(1)+'% rms':'')+
       '\nhovered glow '+(hv?S140.glow.toFixed(2):'-')+'   ease-back '+(hv?S140.zb.toFixed(3)+' cube widths':'-')+'   outline '+(hv?(100*S140.dS).toFixed(2)+'%':'-')+(d.err?'\nerror: '+d.err:'');
     d.flPk=0;}catch(e){}},250);})();
+// ---- the wind: speed, gusts, direction and its wander (all live from the control panel)
+function ml140Wind(tt,kk){const an=(C140.wan*Math.PI/180)*ml140N(tt,[.043,.097,.151],[0,2.3,4.1])+C140.dir*Math.PI/180,gs=Math.max(.05,1+C140.gust*ml140N(tt,[.37,.61,1.13],[1,3,5])),sp=C140.wind*kk*gs;return [Math.cos(an)*sp,Math.sin(an)*sp];}
+// ---- the dust control panel (Matt, Dec 8: "give me sliders and controls"): every dust and wind dial, live; kept between visits; Copy gives the values
+(()=>{const L=[['wind','Wind speed',0,8000,10],['push','Direct push',0,3,.01],['flut','Flutter',0,2000,5],['gust','Gusts',0,1.5,.01],['turb','Swirl',0,3,.01],
+  ['dir','Direction (deg)',-180,180,1],['wan','Direction wander (deg)',0,120,1],['grab','Air grip',0,20,.1],['damp','Air keeps moving (s)',.05,5,.05],['eps','Eddies',0,4,.05],
+  ['taup','Dust lag (s)',.01,1.5,.01],['gain','Brightness',0,6,.05],['cap','Max brightness',.02,1.6,.01],['size','Dust size',.3,5,.05],['thin','Fullness',0,1,.01],
+  ['front','In front of TVs',0,1,.01],['shut','Shutter flicker',0,.2,.005]];
+  try{const sv=JSON.parse(localStorage.getItem('ml140dust')||'{}');for(const k in sv)if(L.some(r=>r[0]===k))C140[k]=+sv[k];}catch(e){}
+  const mk=()=>{if(!document.body){setTimeout(mk,200);return;}const p=document.createElement('div');p.id='dust140';
+    p.style.cssText='position:fixed;right:10px;top:10px;z-index:2147483646;background:rgba(0,0,0,.78);color:#ddd;font:11px/1.3 monospace;padding:8px 10px;border:1px solid #444;border-radius:6px;width:260px;max-height:92vh;overflow:auto;user-select:none';
+    const hd=document.createElement('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px';
+    hd.innerHTML='<b>DUST</b><span><button data-a=c>Copy</button> <button data-a=r>Reset</button> <button data-a=h>Hide</button></span>';p.appendChild(hd);
+    const body=document.createElement('div');p.appendChild(body);const D={};L.forEach(r=>D[r[0]]=C140[r[0]]);const ins={};
+    const save=()=>{const o={};L.forEach(r=>o[r[0]]=C140[r[0]]);try{localStorage.setItem('ml140dust',JSON.stringify(o));}catch(e){}};
+    L.forEach(([k,lab,lo,hi,st])=>{const row=document.createElement('label');row.style.cssText='display:block;margin:3px 0';const v=document.createElement('span');v.style.float='right';
+      const i=document.createElement('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=C140[k];i.style.cssText='width:100%;margin:1px 0';
+      const sh=()=>{v.textContent=k==='front'?Math.round(C140[k]*100)+'%':(+C140[k]).toFixed(st<1?2:0);};sh();
+      i.addEventListener('input',()=>{C140[k]=+i.value;sh();save();});row.append(lab,v,i);body.appendChild(row);ins[k]={i,sh};});
+    hd.addEventListener('click',e=>{const a=e.target&&e.target.dataset&&e.target.dataset.a;if(!a)return;
+      if(a==='h'){const h=body.style.display==='none';body.style.display=h?'':'none';e.target.textContent=h?'Hide':'Show';}
+      if(a==='r'){L.forEach(r=>{C140[r[0]]=D[r[0]];ins[r[0]].i.value=D[r[0]];ins[r[0]].sh();});save();}
+      if(a==='c'){const t=L.map(r=>r[0]+'='+(+C140[r[0]]).toFixed(3)).join(' ');try{navigator.clipboard.writeText(t);}catch(_){}e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1200);}});
+    ['pointerdown','pointermove','wheel','click'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()));document.body.appendChild(p);};mk();})();
 window.__ml140={C140,S140,A140,force:(i,a,g)=>{S140.force=i==null?null:{i,a,g};},proj:()=>S140.pj,
   cube:i=>{const c=CON59.cubes[i];return c?{X:c.X,h:c.h,R:c.R,zb:c.zb140,dS:c.dS140,dW:c.dW140,dH:c.dH140,g:c.g140,hy:c.hy138,fy:c.fy140,gl:c.gl139}:null;},
   box:(i)=>{const c=CON59.cubes[i];return c&&c.R?ml140Box(c.X,c.R,c.h):null;},
