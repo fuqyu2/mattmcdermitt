@@ -5084,7 +5084,7 @@ function m65BgBlack(){const t=SPIN.bgT;if(!t)return false;if(M64.bgClr===t)retur
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fb);while(gl.getError()!==gl.NO_ERROR){}M64.bgClr=t;return true;}catch(e){return false;}}
 function m65NoCopy(){return !!(M60.wk&&CON59.on&&m59Black()&&m65BgBlack());}
 setTimeout(()=>{if(/[#&]nofps\b/.test(location.hash))return;const e=document.createElement('div');e.style.cssText='position:fixed;left:6px;top:6px;z-index:99999;font:600 12px/1.2 monospace;color:#9f9;background:rgba(0,0,0,.55);padding:3px 6px;pointer-events:none';document.body.appendChild(e);
-  let last=0,fa=1/60,at=0;const f=t=>{if(last){const d=(t-last)/1000;if(d<.25)fa+=(d-fa)*.08;}last=t;if(t-at>500){at=t;e.textContent=Math.round(1/fa)+' fps · aa '+(M68.smp<0?'-':M68.smp)+' · '+W+'x'+H+' · '+N67+' · '+(G71.fb?'fallback':'140'+(S96.t95?'·t95':'')+m97Lbl()+(S93.t?'·x'+S93.t:'')+(C75.S!==5?'·s'+C75.S:'')+(S95.lvl?'·g'+S95.lvl:''));}requestAnimationFrame(f);};requestAnimationFrame(f);},0);
+  let last=0,fa=1/60,at=0;const f=t=>{if(last){const d=(t-last)/1000;if(d<.25)fa+=(d-fa)*.08;}last=t;if(t-at>500){at=t;e.textContent=Math.round(1/fa)+' fps · aa '+(M68.smp<0?'-':M68.smp)+' · '+W+'x'+H+' · '+N67+' · '+(G71.fb?'fallback':'141'+(S96.t95?'·t95':'')+m97Lbl()+(S93.t?'·x'+S93.t:'')+(C75.S!==5?'·s'+C75.S:'')+(S95.lvl?'·g'+S95.lvl:''))+ml141Short();}requestAnimationFrame(f);};requestAnimationFrame(f);},0);
 
 // if the cube's drawing ever fails on a device, say why on screen instead of going black
 setInterval(()=>{try{if(SPIN.ok!==false||M64.failShown)return;M64.failShown=true;let m='';try{m=gl.getProgramInfoLog(pSpin)||'';}catch(e){}if(gl.isContextLost&&gl.isContextLost())m='context lost';
@@ -9207,7 +9207,7 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
   el.style.cssText='position:fixed;left:6px;top:96px;z-index:99999;font:11px/1.35 monospace;color:#fff0c8;background:rgba(0,0,0,.62);padding:4px 7px;pointer-events:none;white-space:pre';
   const add=()=>{if(document.body)document.body.appendChild(el);else setTimeout(add,100);};add();
   setInterval(()=>{try{const d=S140.dbg,hv=S139.hv>=0,J=S140.pj,F=S140.fan,dv=d.div;
-    el.textContent='MASTER_LIGHT140\nglass shader: '+(G71.fb?'FALLBACK (old glass)':'compiled')+'   dust: '+(A140.ok===false?'NONE ('+A140.why+')':d.dust)+'   '+d.ms.toFixed(2)+' ms'+
+    el.textContent='MASTER_LIGHT141\nglass shader: '+(G71.fb?'FALLBACK (old glass)':'compiled')+'   dust: '+(A140.ok===false?'NONE ('+A140.why+')':d.dust)+'   '+d.ms.toFixed(2)+' ms'+
       '\nprojector: '+(J?'aim '+J.az.toFixed(1)+' / '+J.el.toFixed(1)+' deg, shutter '+J.sh.toFixed(3)+', patches '+J.pt.map(p=>p[3].toFixed(2)).join(' '):'-')+'   glints '+S140.flash.toFixed(2)+
       '\nfan: '+(F.on?'on, '+Math.round(F.sp)+' px/s, push '+Math.round(F.U/Math.max(1e-3,W/Math.max(1,CW)))+' px/s':'off')+'   puffs '+S140.puffs.length+(dv?'   divergence left '+(100*dv.rms).toFixed(1)+'% rms':'')+
       '\nhovered glow '+(hv?S140.glow.toFixed(2):'-')+'   ease-back '+(hv?S140.zb.toFixed(3)+' cube widths':'-')+'   outline '+(hv?(100*S140.dS).toFixed(2)+'%':'-')+(d.err?'\nerror: '+d.err:'');
@@ -11840,6 +11840,7 @@ cv.addEventListener('webglcontextrestored',()=>{
   try{location.reload();}catch(e){fail('the graphics card reset. Reload the page.');}
 });
 /* ---- F: the page's own readout ---- */
+function ml141Short(){try{const L=window.__ldT||{},f=v=>(v/1000).toFixed(1)+' s';return (L.cube?' · cube '+f(L.cube):'')+(L.wall?' · wall '+f(L.wall):'');}catch(e){return '';}}
 function ml141Load(){try{const L=window.__ldT||{},f=v=>v?(v/1000).toFixed(1)+' s':'–';return '\nload: cube at '+f(L.cube)+'   wall at '+f(L.wall)+'   clips in at '+f(L.clips)+'   shaders '+f(L.sh);}catch(e){return '';}}
 function fLine(){
   const k=W/CW,names=Object.keys(CLIP),live=names.filter(n=>CLIP[n].playing).length;
