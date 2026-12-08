@@ -51,15 +51,15 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
    The number is a strip of 101 lines moved by the browser's own animation (a transform, so it keeps counting while the page's
    code is busy). It is paced by the clock against the time this device took before: one time is kept for a build it has shown
    already, one for a build it meets for the first time (the graphics card then prepares the shaders from nothing, which takes
-   several times longer). It slows as it climbs and never goes back. When the cube is ready the plate fades off with the word on
+   several times longer). It climbs evenly to 88 over that time, slows past it, and never goes back. When the cube is ready the plate fades off with the word on
    it, and the number runs out to 100 in that fade. */
 (()=>{const P=document.getElementById('firstFrame'),S=document.getElementById('ldS');if(!P||!S)return;window.__mlGone=1;
  let h='';for(let i=0;i<=100;i++)h+='<i class="ldG">'+i+'%</i>';S.innerHTML=h;
  const BID='MASTER_LIGHT141';let seen=false,Dw=0,Dc=0;try{seen=localStorage.getItem('ml141seen')===BID;Dw=+localStorage.getItem('ml141d')||0;Dc=+localStorage.getItem('ml141c')||0;}catch(e){}
  const co=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
- let D=seen?(Dw>300?Dw:(co?3600:2700)):(Dc>300?Dc:(co?3600:6000));D=Math.min(Math.max(D,600),40000);
- const H=D/6,N=98,tn=n=>H*n/(99-n),T=tn(N),now=()=>performance.now();let an=null,done=false;
- const at=t=>Math.max(0,Math.min(N,Math.floor(99*t/(t+H)+1e-9)));
+ let D=seen?(Dw>300?Dw:(co?3600:2700)):(Dc>300?Dc:(co?5000:9000));D=Math.min(Math.max(D,600),40000);
+ const A=88,H=D/2,N=98,tn=n=>n<=A?D*n/A:D+H*(n-A)/(99-n),T=tn(N),now=()=>performance.now();let an=null,done=false;      // even steps to 88 over the time it took before; past that it slows and keeps climbing
+ const at=t=>t<=D?Math.max(0,Math.floor(A*t/D+1e-9)):Math.min(N,A+Math.floor(11*(t-D)/(t-D+H)+1e-9));
  const tf=n=>'translateY(-'+n+'em)';
  try{const K=[];for(let n=0;n<=N;n++)K.push({transform:tf(n),offset:tn(n)/T,easing:'steps(1,end)'});an=S.animate(K,{duration:T,fill:'forwards'});an.currentTime=now();}
  catch(e){an=null;const k=()=>{if(done)return;S.style.transform=tf(at(now()));requestAnimationFrame(k);};k();}
