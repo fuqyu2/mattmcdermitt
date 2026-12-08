@@ -49,19 +49,24 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <script>
 /* MASTER_LIGHT141: the loading screen. Black, the word and its number (lines 223 to 227, 230).
    The number is a strip of 101 lines moved by the browser's own animation (a transform, so it keeps counting while the page's
-   code is busy). It is paced by the clock: to 88 over the time this device took last visit, then creeping to 99; it never goes
-   back. When the cube is ready the plate fades off with the word on it, and the number runs out to 100 in that fade. */
+   code is busy). It is paced by the clock against the time this device took before: one time is kept for a build it has shown
+   already, one for a build it meets for the first time (the graphics card then prepares the shaders from nothing, which takes
+   several times longer). It slows as it climbs and never goes back. When the cube is ready the plate fades off with the word on
+   it, and the number runs out to 100 in that fade. */
 (()=>{const P=document.getElementById('firstFrame'),S=document.getElementById('ldS');if(!P||!S)return;window.__mlGone=1;
  let h='';for(let i=0;i<=100;i++)h+='<i class="ldG">'+i+'%</i>';S.innerHTML=h;
- let D=0;try{D=+localStorage.getItem('ml141d')||0;}catch(e){}
- if(!(D>300))D=(matchMedia&&matchMedia('(pointer:coarse)').matches)?3600:2700;D=Math.min(Math.max(D*.96,600),12000);
- const A=88,B=99,TB=3*D,now=()=>performance.now();let an=null,t0=0,done=false;
- const at=t=>t<=D?Math.floor(A*t/D):Math.min(B,A+Math.floor((B-A)*(t-D)/TB));
+ const BID='MASTER_LIGHT141';let seen=false,Dw=0,Dc=0;try{seen=localStorage.getItem('ml141seen')===BID;Dw=+localStorage.getItem('ml141d')||0;Dc=+localStorage.getItem('ml141c')||0;}catch(e){}
+ const co=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+ let D=seen?(Dw>300?Dw:(co?3600:2700)):(Dc>300?Dc:(co?3600:6000));D=Math.min(Math.max(D,600),40000);
+ const H=D/6,N=98,tn=n=>H*n/(99-n),T=tn(N),now=()=>performance.now();let an=null,done=false;
+ const at=t=>Math.max(0,Math.min(N,Math.floor(99*t/(t+H)+1e-9)));
  const tf=n=>'translateY(-'+n+'em)';
- try{an=S.animate([{transform:tf(0),easing:'steps('+A+',end)',offset:0},{transform:tf(A),easing:'steps('+(B-A)+',end)',offset:D/(D+TB)},{transform:tf(B),offset:1}],{duration:D+TB,fill:'forwards'});an.currentTime=now()-t0;}
- catch(e){an=null;const k=()=>{if(done)return;S.style.transform=tf(at(now()-t0));requestAnimationFrame(k);};k();}
- window.__mlLd={D,at:()=>done?100:at(now()-t0)};
- const fin=()=>{if(done)return;const c=at(now()-t0);done=true;try{localStorage.setItem('ml141d',String(Math.round(now())));}catch(e){}
+ try{const K=[];for(let n=0;n<=N;n++)K.push({transform:tf(n),offset:tn(n)/T,easing:'steps(1,end)'});an=S.animate(K,{duration:T,fill:'forwards'});an.currentTime=now();}
+ catch(e){an=null;const k=()=>{if(done)return;S.style.transform=tf(at(now()));requestAnimationFrame(k);};k();}
+ window.__mlLd={D,seen,at:()=>done?100:at(now())};
+ const fin=()=>{if(done)return;const c=at(now()),t=Math.round(now());done=true;
+  try{if(seen)localStorage.setItem('ml141d',String(Dw>300&&t>Dw?Math.min(t,Math.round(Dw*1.5)):t));
+   else{localStorage.setItem('ml141c',String(Dc>300&&t<Dc*.6?Math.round(Dc*.8):t));localStorage.setItem('ml141seen',BID);}}catch(e){}
   try{if(an)an.cancel();S.animate([{transform:tf(c)},{transform:tf(100)}],{duration:200,easing:'steps('+Math.max(1,100-c)+',end)',fill:'forwards'});}catch(e){S.style.transform=tf(100);}};
  window.__mlLdFin=fin;
  try{new MutationObserver(()=>{if(P.classList.contains('live'))fin();}).observe(P,{attributes:true,attributeFilter:['class']});}catch(e){}
