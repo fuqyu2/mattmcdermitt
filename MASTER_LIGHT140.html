@@ -8822,7 +8822,7 @@ const C140=(()=>{const hh=location.hash,num=(re,d,lo,hi)=>{const m=hh.match(re);
     caus:num(/[#&]caustic=([\d.]+)/,1,0,3),flip:/[#&]fflip\b/.test(hh)?-1:1,shut:num(/[#&]shutter=([\d.]+)/,.04,0,.2),
     // the air (tuned on the CPU copy, Dec 8): the fan's reach (CSS px), how fast the air takes the fan's speed, how much of the cursor's speed it gets,
     // the breeze at rest (CSS px/s), how long the air keeps moving, the swirl that rolls off the jet, how fast a mote takes the air's speed
-    R:70,rate:22,fgain:.7,cap:1400,breeze:60,damp:.65,eps:.9,taup:.12,pulse:.15,pulseHz:6,stir:.35,
+    R:70,rate:22,fgain:.7,cap:1400,breeze:60,damp:.65,eps:.9,taup:.12,pulse:.15,pulseHz:6,stir:0,
     keep:.15,turn:.9,maxN:128};})();
 const S140={hv:-1,seen:-9,last:-1,fAt:-9,force:null,glow:0,flash:0,dS:0,raw:0,zb:0,nC:0,pj:null,fan:{x:-1e4,y:0,dx:1,dy:0,sp:0,on:0,face:0},puffs:[],fake:null,
   dbg:{err:'',dust:'',flPk:0,ms:0,zbPk:0}};
