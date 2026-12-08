@@ -8982,7 +8982,7 @@ const DV140='#version 300 es\nprecision highp float; precision highp int; precis
  '  vec2 cu=vec2(dot(dn,uP2.xyz),dot(dn,uP3.xyz))/(cs*uP2.w); float pt=.45; for(int k=0;k<3;k++){ vec2 e=cu-uPt[k].xy; pt+=uPt[k].w*exp(-dot(e,e)/(uPt[k].z*uPt[k].z)); }\n'+
  '  vec3 vv=normalize(uE.xyz-M); float g2=HG*HG, pmx=(1.+HG)/((1.-HG)*(1.-HG)), ph=.3+.7*((1.-g2)/pow(1.+g2-2.*HG*dot(dn,vv),1.5))/pmx;\n'+
  '  vec2 wp=uP0.xy+d.xy*((uG.x-uP0.z)/d.z); float best=1e9; int bj=-1;\n'+
- '  for(int j=0;j<256;j++){ if(j>=uN.y) break; vec4 S=texelFetch(uCd,ivec2(2,j),0); if(!fr&&abs(x.x-S.x)<S.z&&abs(x.y-S.y)<S.z) return;\n'+
+ '  for(int j=0;j<256;j++){ if(j>=uN.y) break; vec4 S=texelFetch(uCd,ivec2(2,j),0); if(!fr&&uN.w==0&&abs(x.x-S.x)<S.z&&abs(x.y-S.y)<S.z) return;\n'+
  '    vec4 X=texelFetch(uCd,ivec2(0,j),0); vec2 e=wp-X.xy; float md=max(abs(e.x),abs(e.y))-X.w; if(md<best){ best=md; bj=j; } }\n'+
  '  vec3 lamp=vec3(1.,.97,.92), tr=vec3(1.);\n'+
  '  if(bj>=0){ vec4 X=texelFetch(uCd,ivec2(0,bj),0), A=texelFetch(uCd,ivec2(1,bj),0), S=texelFetch(uCd,ivec2(2,bj),0);\n'+
@@ -9109,7 +9109,7 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
     gl.uniform4f(U.uG,G.Z0,G.h,.4*Math.max(.1,E[2]-G.Z0-G.h),C140.front);
     gl.uniform4f(U.uP0,J.P[0],J.P[1],J.P[2],J.cM);gl.uniform4f(U.uP1,J.A[0],J.A[1],J.A[2],J.cI);gl.uniform4f(U.uP2,J.U[0],J.U[1],J.U[2],J.tanM);gl.uniform4f(U.uP3,J.V[0],J.V[1],J.V[2],J.sh);
     gl.uniform4fv(U.uPt,new Float32Array(J.pt.flat()));gl.uniform4f(U.uT,now-TB140,C140.gain*hf,C140.leak,C140.caus);gl.uniform4f(U.uT2,C140.thin,.12*G.Wh,C140.flip,C140.cap);
-    gl.uniform4i(U.uN,n,nc,A.tw,0);
+    gl.uniform4i(U.uN,n,nc,A.tw,C140.cubes===0?1:0);
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);gl.drawArrays(gl.POINTS,0,n);
     S139.dbg.drawn=n;S139.dbg.lit=-1;S138.dbg.dust=n;S140.dbg.dust=n+' motes, air '+gx+'x'+gy+', '+cyc+' V-cycle'+(cyc===1?'':'s');}
   catch(e){S140.dbg.err='air/dust: '+(e&&e.message);A.ok=false;A.why=e&&e.message;}
@@ -9149,7 +9149,7 @@ function ml140Wind(tt,kk){const an=(C140.wan*Math.PI/180)*ml140N(tt,[.043,.097,.
     {const cr=document.createElement('label');cr.style.cssText='display:flex;gap:6px;align-items:center;margin:6px 0 2px;cursor:pointer';const cb=document.createElement('input');cb.type='checkbox';cb.checked=C140.cubes!==0;cr.appendChild(cb);cr.appendChild(document.createTextNode('Cubes on'));cb.addEventListener('change',()=>{C140.cubes=cb.checked?1:0;try{const o=JSON.parse(localStorage.getItem('ml140dust')||'{}');o.cubes=C140.cubes;localStorage.setItem('ml140dust',JSON.stringify(o));}catch(e){}try{forceDraw=1;}catch(e){}});body.insertBefore(cr,body.firstChild);}
     ['pointerdown','pointermove','wheel','click'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()));document.body.appendChild(p);};mk();
   // cubes off: the wall and every glass box skip their draws (Matt, Dec 8: "give me cubes on off check box")
-  setTimeout(()=>{const wp=wallPass;wallPass=function(){if(C140.cubes===0)return;return wp.apply(this,arguments);};
+  setTimeout(()=>{const md=m71Draw;m71Draw=function(L,sd){if(C140.cubes===0){try{ml138Dust();}catch(e){}return;}return md(L,sd);};const wp=wallPass;wallPass=function(){if(C140.cubes===0)return;return wp.apply(this,arguments);};
     const di=gl.drawArraysInstanced.bind(gl);gl.drawArraysInstanced=function(m,f,c,n){if(C140.cubes===0&&c===36)return;return di(m,f,c,n);};},0);})();
 window.__ml140={C140,S140,A140,force:(i,a,g)=>{S140.force=i==null?null:{i,a,g};},proj:()=>S140.pj,
   cube:i=>{const c=CON59.cubes[i];return c?{X:c.X,h:c.h,R:c.R,zb:c.zb140,dS:c.dS140,dW:c.dW140,dH:c.dH140,g:c.g140,hy:c.hy138,fy:c.fy140,gl:c.gl139}:null;},
