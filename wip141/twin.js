@@ -47,7 +47,7 @@
         const bl=gl.isEnabled(gl.BLEND),dt=gl.isEnabled(gl.DEPTH_TEST),sc=gl.isEnabled(gl.SCISSOR_TEST),cf=gl.isEnabled(gl.CULL_FACE),st=gl.isEnabled(gl.STENCIL_TEST),cm=gl.getParameter(gl.COLOR_WRITEMASK),cc=gl.getParameter(gl.COLOR_CLEAR_VALUE);
         const w=vp[0]+vp[2],h=vp[1]+vp[3];sheets(gl,w,h);
         gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.disable(gl.STENCIL_TEST);gl.colorMask(true,true,true,true);gl.clearColor(0,0,0,0);
-        const vals=tw.U.map(u=>gl.getUniform(p,u.l1));
+        const orig=tw.U.map(u=>gl.getUniform(p,u.l1));const vals=orig.map((v,i)=>{const f=T.force&&T.force[tw.U[i].nm];if(!f)return v;const nv=f(v);setU(gl,tw.U[i].ty,tw.U[i].l1,nv);return nv;});
         const one=tw.tag!=='wall',DB=[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1],D1=[gl.COLOR_ATTACHMENT0,gl.NONE];
         gl.bindFramebuffer(gl.FRAMEBUFFER,SH.fa);gl.drawBuffers(DB);gl.disable(gl.SCISSOR_TEST);gl.clear(gl.COLOR_BUFFER_BIT);if(sc)gl.enable(gl.SCISSOR_TEST);if(one)gl.drawBuffers(D1);o.apply(gl,a);
         oUP.call(gl,tw.q);tw.U.forEach((u,i)=>setU(gl,u.ty,u.l2,vals[i]));
@@ -62,7 +62,7 @@
         let nd=0,nl=0,m1=0,m2=0;const P=SH.px;for(let i=0;i<P.length;i+=4){if(P[i]){nd++;if(P[i+1]>m1)m1=P[i+1];if(P[i+3]>m2)m2=P[i+3];}if(P[i+2])nl++;}
         T.res.push({tag:tw.tag,fn,w,h,drawn:nl,differ:nd,max255:m1,max65025:m2,blend:bl,ok:SH.ok});
         units.forEach((un,i)=>{gl.activeTexture(gl.TEXTURE0+un);gl.bindTexture(gl.TEXTURE_2D,keep[i][0]);gl.bindSampler(un,keep[i][1]);});gl.activeTexture(at);
-        oUP.call(gl,p);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,dfb);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,rfb);
+        oUP.call(gl,p);if(T.force)tw.U.forEach((u,i)=>{if(T.force[u.nm])setU(gl,u.ty,u.l1,orig[i]);});gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,dfb);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,rfb);
         if(bl)gl.enable(gl.BLEND);if(dt)gl.enable(gl.DEPTH_TEST);if(sc)gl.enable(gl.SCISSOR_TEST);if(cf)gl.enable(gl.CULL_FACE);if(st)gl.enable(gl.STENCIL_TEST);gl.colorMask(cm[0],cm[1],cm[2],cm[3]);gl.clearColor(cc[0],cc[1],cc[2],cc[3]);
       }catch(e){T.log.push('cmp '+e);}
       T.busy=false;return o.apply(this,a);};
