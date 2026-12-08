@@ -8844,7 +8844,7 @@ const C140=(()=>{const hh=location.hash,num=(re,d,lo,hi)=>{const m=hh.match(re);
     caus:num(/[#&]caustic=([\d.]+)/,1,0,3),flip:/[#&]fflip\b/.test(hh)?-1:1,shut:num(/[#&]shutter=([\d.]+)/,.12,0,.2),
     // the air (tuned on the CPU copy, Dec 8): the fan's reach (CSS px), how fast the air takes the fan's speed, how much of the cursor's speed it gets,
     // the breeze at rest (CSS px/s), how long the air keeps moving, the swirl that rolls off the jet, how fast a mote takes the air's speed
-    R:70,rate:22,fgain:.7,cap:1400,breeze:60,damp:.25,eps:.6,taup:.54,pulse:.15,pulseHz:6,stir:0,
+    R:70,rate:22,fgain:.7,fcap:1400,breeze:60,damp:.25,eps:.6,taup:.54,pulse:.15,pulseHz:6,stir:0,
     keep:.15,turn:.9,maxN:128};})();
 const S140={hv:-1,seen:-9,last:-1,fAt:-9,force:null,glow:0,flash:0,dS:0,raw:0,zb:0,nC:0,pj:null,fan:{x:-1e4,y:0,dx:1,dy:0,sp:0,on:0,face:0},puffs:[],fake:null,
   dbg:{err:'',dust:'',flPk:0,ms:0,zbPk:0}};
@@ -9135,7 +9135,7 @@ function ml140Fan(dt,now){const D=D138,k=W/Math.max(1,CW),F=S140.fan,f=S140.fake
   F.x=D.wx*k;F.y=H-D.wy*k;F.sp=sp;
   if(sp>40){const a=Math.atan2(D.pvy,D.pvx);let da=a-F.face;da=Math.atan2(Math.sin(da),Math.cos(da));F.face+=da*(1-Math.exp(-dt/.05));F.rest=now;}
   const sw=sp>40?0:.5*Math.sin((now-(F.rest||0))*.7)*Math.min(1,(now-(F.rest||0))/1.5),ang=F.face+sw;F.dx=Math.cos(ang);F.dy=Math.sin(ang);
-  F.pul=1+C140.pulse*Math.sin(2*Math.PI*C140.pulseHz*now);F.U=Math.max(C140.breeze,Math.min(C140.cap,sp)*C140.fgain)*k*C140.fan*F.pul;return F;}
+  F.pul=1+C140.pulse*Math.sin(2*Math.PI*C140.pulseHz*now);F.U=Math.max(C140.breeze,Math.min(C140.fcap,sp)*C140.fgain)*k*C140.fan*F.pul;return F;}
 // a click blows a ring of air out from the click (a clear hole in the dust that fills back in over 2 to 4 s); the wall opening blows one from the middle
 addEventListener('pointerdown',e=>{try{if(!e.isPrimary||!C140.air||!(C140.fan>0))return;const k=W/Math.max(1,CW);S140.puffs.push({x:e.clientX*k,y:H-e.clientY*k,t0:performance.now()/1000,A:150*k});
   if(S140.puffs.length>4)S140.puffs.shift();}catch(_){}},{passive:true,capture:true});
@@ -9233,13 +9233,13 @@ function ml140MainGeo(){const E=m59Eye(),Z0=0,k0=E[2]/Math.max(1e-3,E[2]-Z0),ky=
   ['front','In front of TVs',0,1,.01],['shut','Shutter flicker',0,.2,.005],
   ['tsz','Turbulence size',.3,6,.05],['heavy','Heavy flakes sink',0,3,.01],['life','Mote life (s)',2,30,.5],['gli','Glints',0,3,.01],['expo','Shutter streak (x 1/48)',0,4,.05],
   ['foc','Focus (0 = wall)',-6,2,.05],['blur','Lens blur',0,4,.02],['haze','Beam haze',0,2,.01],['lint','Lint fibers',0,3,.01]];
-  try{const sv=JSON.parse(localStorage.getItem('ml140dust3')||'{}');for(const k in sv)if(L.some(r=>r[0]===k)||k==='cubes')C140[k]=+sv[k];}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem('ml141dust')||'{}');for(const k in sv)if(L.some(r=>r[0]===k)||k==='cubes')C140[k]=+sv[k];}catch(e){}
   const mk=()=>{if(!document.body){setTimeout(mk,200);return;}const p=document.createElement('div');p.id='dust140';
     p.style.cssText='position:fixed;right:10px;top:10px;z-index:2147483646;background:rgba(0,0,0,.78);color:#ddd;font:11px/1.3 monospace;padding:8px 10px;border:1px solid #444;border-radius:6px;width:260px;max-height:92vh;overflow:auto;user-select:none';
     const hd=document.createElement('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px';
     hd.innerHTML='<b>DUST</b><span><button data-a=c>Copy</button> <button data-a=r>Reset</button> <button data-a=h>Hide</button></span>';p.appendChild(hd);
     const body=document.createElement('div');p.appendChild(body);const D={};L.forEach(r=>D[r[0]]=C140[r[0]]);const ins={};
-    const save=()=>{const o={};L.forEach(r=>o[r[0]]=C140[r[0]]);try{localStorage.setItem('ml140dust3',JSON.stringify(o));}catch(e){}};
+    const save=()=>{const o={};L.forEach(r=>o[r[0]]=C140[r[0]]);try{localStorage.setItem('ml141dust',JSON.stringify(o));}catch(e){}};
     L.forEach(([k,lab,lo,hi,st])=>{const row=document.createElement('label');row.style.cssText='display:block;margin:3px 0';const v=document.createElement('span');v.style.float='right';
       const i=document.createElement('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=C140[k];i.style.cssText='width:100%;margin:1px 0';
       const sh=()=>{v.textContent=k==='front'?Math.round(C140[k]*100)+'%':(+C140[k]).toFixed(st<1?2:0);};sh();
@@ -9248,7 +9248,7 @@ function ml140MainGeo(){const E=m59Eye(),Z0=0,k0=E[2]/Math.max(1e-3,E[2]-Z0),ky=
       if(a==='h'){const h=body.style.display==='none';body.style.display=h?'':'none';e.target.textContent=h?'Hide':'Show';}
       if(a==='r'){L.forEach(r=>{C140[r[0]]=D[r[0]];ins[r[0]].i.value=D[r[0]];ins[r[0]].sh();});save();}
       if(a==='c'){const t=L.map(r=>r[0]+'='+(+C140[r[0]]).toFixed(3)).join(' ');try{navigator.clipboard.writeText(t);}catch(_){}e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1200);}});
-    {const cr=document.createElement('label');cr.style.cssText='display:flex;gap:6px;align-items:center;margin:6px 0 2px;cursor:pointer';const cb=document.createElement('input');cb.type='checkbox';cb.checked=C140.cubes!==0;cr.appendChild(cb);cr.appendChild(document.createTextNode('Cubes on'));cb.addEventListener('change',()=>{C140.cubes=cb.checked?1:0;try{const o=JSON.parse(localStorage.getItem('ml140dust3')||'{}');o.cubes=C140.cubes;localStorage.setItem('ml140dust3',JSON.stringify(o));}catch(e){}try{forceDraw=1;}catch(e){}});body.insertBefore(cr,body.firstChild);}
+    {const cr=document.createElement('label');cr.style.cssText='display:flex;gap:6px;align-items:center;margin:6px 0 2px;cursor:pointer';const cb=document.createElement('input');cb.type='checkbox';cb.checked=C140.cubes!==0;cr.appendChild(cb);cr.appendChild(document.createTextNode('Cubes on'));cb.addEventListener('change',()=>{C140.cubes=cb.checked?1:0;try{const o=JSON.parse(localStorage.getItem('ml141dust')||'{}');o.cubes=C140.cubes;localStorage.setItem('ml141dust',JSON.stringify(o));}catch(e){}try{forceDraw=1;}catch(e){}});body.insertBefore(cr,body.firstChild);}
     ['pointerdown','pointermove','wheel','click'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()));document.body.appendChild(p);};mk();
   // cubes off: the wall and every glass box skip their draws (Matt, Dec 8: "give me cubes on off check box")
   setTimeout(()=>{const md=m71Draw;m71Draw=function(L,sd){if(C140.cubes===0){try{ml138Dust();}catch(e){}return;}return md(L,sd);};const wp=wallPass;wallPass=function(){if(C140.cubes===0)return;return wp.apply(this,arguments);};
