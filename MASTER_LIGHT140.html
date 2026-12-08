@@ -9193,6 +9193,9 @@ ml138Dust=function(){const C=CON59,D=D139,now=performance.now()/1000,dt=Math.min
 // ---- the wind: speed, gusts, direction and its wander (all live from the control panel)
 function ml140Wind(tt,kk){const an=(C140.wan*Math.PI/180)*ml140N(tt,[.043,.097,.151],[0,2.3,4.1])+C140.dir*Math.PI/180,gs=Math.max(.05,1+C140.gust*ml140N(tt,[.37,.61,1.13],[1,3,5])),sp=C140.wind*kk*gs;return [Math.cos(an)*sp,Math.sin(an)*sp];}
 // ---- the dust control panel (Matt, Dec 8: "give me sliders and controls"): every dust and wind dial, live; kept between visits; Copy gives the values
+// ---- the phone moves like the desktop (Matt, Dec 8: "make mobile match that IE downward constantly, no weird 45 degree cube shifts"): a tall window gets the
+// desktop's wall too, so the cubes travel on the wall's one steady path instead of turning round the helix. #helix brings the phone helix back
+try{if(!/[#&]helix\b/.test(location.hash))C132.min=0;}catch(e){}
 // ---- the dust from the first drop (Matt, Dec 8: "the dust should be loaded right after the first drop"): on the main wall it starts at the opening's hit
 // and fades up over 1.2 s; only the motes in front of the wall show there (the wall is solid). The helix keeps drawing its own once it is up
 function ml140MainGeo(){const E=m59Eye(),Z0=0,k0=E[2]/Math.max(1e-3,E[2]-Z0),ky=CAM.ky||CAM.kx,O=m59Wld(W/2,H/2,Z0);
