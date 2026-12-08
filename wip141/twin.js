@@ -68,7 +68,7 @@
       T.busy=false;return o.apply(this,a);};
     G[fn].__o=o;}
   const oR=window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame=(cb)=>oR((ts)=>{if(T.armed===1)T.armed=2;const r=cb(ts);if(T.armed===2)T.armed=0;return r;});
+  window.requestAnimationFrame=(cb)=>oR((ts)=>{if(T.armed===2&&ts!==T.ts)T.armed=0;if(T.armed===1){T.armed=2;T.ts=ts;}return cb(ts);});
   // one check: every draw of a rewritten shader in the next frame, compared
   T.check=async()=>{T.res=[];T.armed=1;while(T.armed)await new Promise(r=>setTimeout(r,20));
     const S={};for(const r of T.res){const s=S[r.tag]||(S[r.tag]={draws:0,drawn:0,differ:0,max255:0,max65025:0,blend:0,bad:0});s.draws++;s.drawn+=r.drawn;s.differ+=r.differ;s.max255=Math.max(s.max255,r.max255);s.max65025=Math.max(s.max65025,r.max65025);if(r.blend)s.blend++;if(!r.ok)s.bad++;}
