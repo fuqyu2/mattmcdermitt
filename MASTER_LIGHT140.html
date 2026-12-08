@@ -8916,6 +8916,11 @@ ml139Flash=function(){const now=performance.now()/1000;if(now-S139.at<.004)retur
 const A140={ok:null,why:'',P:{},vao:null,vel:[],velF:[],curl:null,curlF:null,lv:[],part:[],partF:[],cd:null,cdat:null,n:0,tw:128,th:0,gx:0,gy:0,cur:0,pc:0,W:0,H:0,
   chk:0,dchk:null,dchkF:null,ms:0,ext:null};
 const Q140='#version 300 es\nvoid main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,0.,1.); }';
+// gradient noise for the eddies and the haze
+const NZ140='vec3 h3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))); return -1.+2.*fract(sin(p)*43758.5453123); }\n'+
+ 'float gn(vec3 p){ vec3 i=floor(p), f=fract(p), u=f*f*f*(f*(f*6.-15.)+10.);\n'+
+ '  return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),\n'+
+ '    mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z); }\n';
 const H140='#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\nout vec4 o;\n'+
  'float pg(sampler2D t,ivec2 c){ ivec2 s=textureSize(t,0); ivec2 k=clamp(c,ivec2(0),s-1); float v=texelFetch(t,k,0).x; return (k==c)?v:-v; }\n'+      // pressure: zero on the outer faces (open edges)
  'vec2 vg(sampler2D t,ivec2 c){ ivec2 s=textureSize(t,0); return texelFetch(t,clamp(c,ivec2(0),s-1),0).xy; }\n'+
@@ -8960,11 +8965,6 @@ const T140='float hf(uint x){ x^=x>>16u; x*=0x7feb352du; x^=x>>15u; x*=0x846ca68
  'float wt(int i){ return pow(rn(i,5),2.2); }\n'+
  'float rc(int i,int c,int k){ return hf(uint(i)*0x9E3779B9u^(uint(c)*0x27D4EB2Du+uint(k)*0x85EBCA6Bu+0x165667B1u)); }\n'+
  'float lph(int i,float t,float L){ return t/(L*(.7+.6*rn(i,17)))+rn(i,18); }\n';
-// gradient noise for the eddies and the haze
-const NZ140='vec3 h3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))); return -1.+2.*fract(sin(p)*43758.5453123); }\n'+
- 'float gn(vec3 p){ vec3 i=floor(p), f=fract(p), u=f*f*f*(f*(f*6.-15.)+10.);\n'+
- '  return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),\n'+
- '    mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z); }\n';
 const PT140=H140+T140+'uniform sampler2D uS,uV; uniform vec4 uR,uD,uWp; uniform vec4 uPf[4]; uniform float uFr,uL;\n'+
  'void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=texelFetch(uS,c,0); int i=c.y*int(uD.w)+c.x; if(float(i)>=uD.z){ o=s; return; }\n'+
  '  float z=zOf(i,uFr), dp=z<0.?1.:1./(1.+.8*z), ph=6.2832*rn(i,7), dt=uR.z, t=uD.y, w=wt(i), tau=uR.w*mix(.25,6.,w);\n'+
