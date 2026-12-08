@@ -9131,7 +9131,7 @@ function ml140Wind(tt,kk){const an=(C140.wan*Math.PI/180)*ml140N(tt,[.043,.097,.
   ['dir','Direction (deg)',-180,180,1],['wan','Direction wander (deg)',0,120,1],['grab','Air grip',0,20,.1],['damp','Air keeps moving (s)',.05,5,.05],['eps','Eddies',0,4,.05],
   ['taup','Dust lag (s)',.01,1.5,.01],['gain','Brightness',0,6,.05],['cap','Max brightness',.02,1.6,.01],['size','Dust size',.3,5,.05],['thin','Fullness',0,1,.01],
   ['front','In front of TVs',0,1,.01],['shut','Shutter flicker',0,.2,.005]];
-  try{const sv=JSON.parse(localStorage.getItem('ml140dust')||'{}');for(const k in sv)if(L.some(r=>r[0]===k))C140[k]=+sv[k];}catch(e){}
+  try{const sv=JSON.parse(localStorage.getItem('ml140dust')||'{}');for(const k in sv)if(L.some(r=>r[0]===k)||k==='cubes')C140[k]=+sv[k];}catch(e){}
   const mk=()=>{if(!document.body){setTimeout(mk,200);return;}const p=document.createElement('div');p.id='dust140';
     p.style.cssText='position:fixed;right:10px;top:10px;z-index:2147483646;background:rgba(0,0,0,.78);color:#ddd;font:11px/1.3 monospace;padding:8px 10px;border:1px solid #444;border-radius:6px;width:260px;max-height:92vh;overflow:auto;user-select:none';
     const hd=document.createElement('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px';
@@ -9146,7 +9146,11 @@ function ml140Wind(tt,kk){const an=(C140.wan*Math.PI/180)*ml140N(tt,[.043,.097,.
       if(a==='h'){const h=body.style.display==='none';body.style.display=h?'':'none';e.target.textContent=h?'Hide':'Show';}
       if(a==='r'){L.forEach(r=>{C140[r[0]]=D[r[0]];ins[r[0]].i.value=D[r[0]];ins[r[0]].sh();});save();}
       if(a==='c'){const t=L.map(r=>r[0]+'='+(+C140[r[0]]).toFixed(3)).join(' ');try{navigator.clipboard.writeText(t);}catch(_){}e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1200);}});
-    ['pointerdown','pointermove','wheel','click'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()));document.body.appendChild(p);};mk();})();
+    {const cr=document.createElement('label');cr.style.cssText='display:flex;gap:6px;align-items:center;margin:6px 0 2px;cursor:pointer';const cb=document.createElement('input');cb.type='checkbox';cb.checked=C140.cubes!==0;cr.appendChild(cb);cr.appendChild(document.createTextNode('Cubes on'));cb.addEventListener('change',()=>{C140.cubes=cb.checked?1:0;try{const o=JSON.parse(localStorage.getItem('ml140dust')||'{}');o.cubes=C140.cubes;localStorage.setItem('ml140dust',JSON.stringify(o));}catch(e){}try{forceDraw=1;}catch(e){}});body.insertBefore(cr,body.firstChild);}
+    ['pointerdown','pointermove','wheel','click'].forEach(t=>p.addEventListener(t,e=>e.stopPropagation()));document.body.appendChild(p);};mk();
+  // cubes off: the wall and every glass box skip their draws (Matt, Dec 8: "give me cubes on off check box")
+  setTimeout(()=>{const wp=wallPass;wallPass=function(){if(C140.cubes===0)return;return wp.apply(this,arguments);};
+    const di=gl.drawArraysInstanced.bind(gl);gl.drawArraysInstanced=function(m,f,c,n){if(C140.cubes===0&&c===36)return;return di(m,f,c,n);};},0);})();
 window.__ml140={C140,S140,A140,force:(i,a,g)=>{S140.force=i==null?null:{i,a,g};},proj:()=>S140.pj,
   cube:i=>{const c=CON59.cubes[i];return c?{X:c.X,h:c.h,R:c.R,zb:c.zb140,dS:c.dS140,dW:c.dW140,dH:c.dH140,g:c.g140,hy:c.hy138,fy:c.fy140,gl:c.gl139}:null;},
   box:(i)=>{const c=CON59.cubes[i];return c&&c.R?ml140Box(c.X,c.R,c.h):null;},
