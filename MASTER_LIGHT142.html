@@ -9426,7 +9426,7 @@ function ml142End(u){const M=ML142,o=ml142Pose(u),E=M.cam.E,D=E[2],U=M.U;let mx=
 // the speed ramp: in (heavy start, gathering speed), across (the ends take C142.Tc to cross the frame), out (full speed)
 function ml142Ramp(){const M=ML142;let ue=0,ux=1,um=.5,nr=9,best=9;M.um=.5;M.P.nz=0;
   const scan=()=>{ue=0;ux=1;nr=9;best=9;for(let i=0;i<=200;i++){const u=i/200,e=ml142End(u);if(e[0]>=1)ue=u;if(e[0]<=-1&&ux===1)ux=u;if(Math.abs(e[0])<best){best=Math.abs(e[0]);um=u;}if(e[0]>-1.05&&e[0]<1.05&&e[1]<nr)nr=e[1];}};
-  scan();{const up=W<H*.8,want=C142.near>=0?C142.near:(up?.26:.24);if(want>0&&nr<8&&nr>want){M.um=um;M.P.nz=nr-want;scan();if(nr<.16){M.P.nz*=.8;scan();}}}
+  scan();{const up=W<H*.8,want=C142.near>=0?C142.near:(up?.26:.24);if(want>0&&nr<8){M.um=um;for(let i=0;i<6;i++){M.P.nz=M.P.nz+(nr-want)*.75;scan();if(Math.abs(nr-want)<.012)break;}}}
   if(!(ux>ue+.02)){ue=.3;ux=.65;}M.ue=ue;M.ux=ux;M.near=nr;
   const TA=C142.TA,Tc=C142.Tc,TB=C142.TB,vc=(ux-ue)/Tc,v1=Math.max(.2*vc,(ue/TA-.275*vc)/.5),v2=Math.max(vc,2*(1-ux)/TB-vc),tot=TA+Tc+TB,n=Math.ceil(tot*240),tab=new Float32Array(n+1);
   const v=t=>t<.45*TA?v1*m59E(t/(.45*TA)):t<TA?v1+(vc-v1)*m59E((t-.45*TA)/(.55*TA)):t<TA+Tc?vc:vc+(v2-vc)*m59E((t-TA-Tc)/TB);
