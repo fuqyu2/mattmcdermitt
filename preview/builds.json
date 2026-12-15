@@ -1,0 +1,20 @@
+[
+ {
+  "label": "Glimmer",
+  "file": "FINALMASTER-Glimmerm.html",
+  "date": "Dec 15",
+  "sha256": "a6afa86d33267a86e73be0c1b4a45cee01978e5d5e98e4ff19231fb8fd005b65"
+ },
+ {
+  "label": "Flash",
+  "file": "FINALMASTER-Flashm.html",
+  "date": "Dec 15",
+  "sha256": "404439355a8cfd9fc651ab4c4445991f67d188079d112072fe5018d1bed65307"
+ },
+ {
+  "label": "Air",
+  "file": "FINALMASTER-Airm.html",
+  "date": "Dec 15",
+  "sha256": "6f4fef8b02c05f713a52f7158c843aa28dbdd7ff478dec1471b4874ebe126944"
+ }
+]
