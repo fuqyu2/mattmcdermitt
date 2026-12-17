@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matt McDermitt · 211 fresh visit</title>
+<link rel="icon" href="data:,">
+<style>html{background:#000;color:white}</style></head><body>
+<script>
+(async()=>{
+ const mobile=!/[#&]desktop\b/.test(location.hash)&&(/[#&]mobile\b/.test(location.hash)||
+   (matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700));
+ const page='GLIMMER2-CODEX-211-'+(mobile?'mobile':'desktop')+'.html';
+ const id=Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
+ const suffix='?visit211='+id;
+ const fetchFile=window.fetch.bind(window);
+ const response=await fetchFile(page+suffix,{cache:'no-store'});
+ if(!response.ok)throw Error(response.status);
+ let html=await response.text();
+ if(!html.includes('GLIMMER2 CODEX 211 |'))throw Error('Wrong version');
+ const timings=performance.getEntriesByName(response.url);
+ const htmlTiming=timings[timings.length-1];
+
+ // The same per-visit identifier lets the engine reuse a shared image within this run.
+ html=html.replace(/((?:src|href)=["'](?:\.\/)?assets211\/[\w./-]+)(["'])/g,'$1'+suffix+'$2')
+   .replace('</head>','<style>#timer211::after{display:block;content:attr(data-network);white-space:pre-line;margin-top:4px}</style></head>');
+ document.open();
+ window.freshReport211={id,count:0,bytes:0,verified:false};
+ const asset=url=>typeof url==='string'&&/^(?:\.\/)?assets211\/[\w./-]+$/.test(url);
+ const imageSrc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+ Object.defineProperty(HTMLImageElement.prototype,'src',{
+   ...imageSrc,set(url){imageSrc.set.call(this,asset(url)?url+suffix:url)}
+ });
+ window.fetch=(url,options)=>asset(url)
+   ?fetchFile(url+suffix,{...options,cache:'no-store'})
+   :fetchFile(url,options);
+ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+
+ function measure(){
+   const resources=performance.getEntriesByType('resource');
+   const entries=resources.filter(r=>r.name.endsWith(suffix)&&r.responseEnd>0);
+   if(htmlTiming&&!entries.some(r=>r.name===response.url))entries.unshift(htmlTiming);
+   const completed=entries.filter(r=>!r.responseStatus||r.responseStatus===200);
+   const failed=entries.length-completed.length;
+   const untagged=resources.some(r=>r.name.includes('/assets211/')&&!r.name.endsWith(suffix));
+   const network=completed.filter(r=>r.transferSize>300);
+   const verified=!failed&&!untagged&&network.length===completed.length&&network.some(r=>r.name===response.url);
+   const encoded=completed.length>0&&completed.every(r=>r.encodedBodySize>0);
+   const decoded=completed.length>0&&completed.every(r=>r.decodedBodySize>0);
+   const bytes=completed.reduce((n,r)=>n+(encoded?r.encodedBodySize:r.decodedBodySize||0),0);
+   const report=window.freshReport211={id,count:completed.length,bytes,encoded,verified,failed};
+   const meter=document.getElementById('timer211');
+   if(!meter)return;
+   const amount=encoded||decoded
+     ?((encoded?(verified?'Downloaded ':'Payload '):'Unpacked ')+(bytes/1e6).toFixed(2)+' MB')
+     :'Byte count unavailable';
+   const status=failed?'Request failed':verified?'Network confirmed':'Transfer unverified';
+   meter.dataset.network='Visit '+id.slice(0,6)+' · '+report.count+' responses\n'+amount+'\n'+status;
+ }
+ document.write(html);
+ document.close();
+ measure();
+ try{
+   const watch=new PerformanceObserver(measure);
+   watch.observe({entryTypes:['resource']});
+ }catch{setInterval(measure,500)}
+ window.addEventListener('load',measure,{once:true});
+})().catch(()=>{document.body.textContent='Unable to load 211. Reload to retry.'});
+</script></body></html>
