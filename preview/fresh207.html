@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Matt McDermitt · 207 fresh visit</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+output{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:10px;pointer-events:none;white-space:pre-line;font:12px/1.55 ui-monospace,monospace;padding:7px 10px;border-radius:5px;color:white;background:#101010df}
+output:empty{display:none}
+</style></head><body><output id="timer207"></output>
+<script>
+(()=>{
+ const mobile=!/[#&]desktop\b/.test(location.hash)&&(/[#&]mobile\b/.test(location.hash)||
+  (matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700));
+ const device=mobile?'mobile':'desktop';
+ const id=Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
+ const url=new URL('GLIMMER2-CODEX-207-'+device+'.html?visit207='+id,location.href);
+ const output=document.getElementById('timer207');
+ // Navigate normally so 207 can parse its original HTML while it streams.
+ const frame=document.createElement('iframe');
+ frame.title='CODEX 207';
+ frame.src=url.href+'#'+device;
+ frame.allow='autoplay; fullscreen';
+ document.body.prepend(frame);
+ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ const r=window.freshReport207={id,verified:false};
+ const sec=t=>t?(t/1000).toFixed(2)+'s':'…';
+ let last=-100,seen;
+ function sample(){
+  const now=performance.now(),w=frame.contentWindow,p=w.performance;
+  const n=p.getEntriesByType('navigation')[0];
+  if(!w.__mlBID){
+   if(n?.responseStatus>=400||now>90000){output.textContent='207 failed to load. Reload to retry.';return}
+   requestAnimationFrame(sample);return;
+  }
+  if(!seen)seen=now;
+  const paint=p.getEntriesByName('first-contentful-paint')[0];
+  if(paint)r.first=p.timeOrigin-performance.timeOrigin+paint.startTime;
+  const t=w.__ldT,m=w.__matrix;
+  if(t?.cube&&m?.m73?.rv&&m.m73.box&&!r.launch){
+   const a=m.m73.rv,b=m.m73.box,pose=m.m76p();
+   if(pose.st==='pull'&&pose.x>0){
+    const moved=Math.max(Math.abs((b[2]-b[0])-(a[2]-a[0])),Math.abs((b[3]-b[1])-(a[3]-a[1])));
+    if(!r.action&&moved>=2&&p.now()-t.cube>100)r.action=now;
+    if(pose.x>pose.toss.xa)r.launch=now;
+   }
+  }
+  if(now-last>=100||r.launch){
+   last=now;
+   const res=[n,...performance.getEntriesByType('resource')].find(x=>x?.name.split('#')[0]===url.href&&x.responseEnd>0&&x.encodedBodySize>0);
+   if(res){
+    r.bytes=res.encodedBodySize;
+    r.verified=res.transferSize>300&&(!res.responseStatus||res.responseStatus===200);
+   }
+   const size=r.bytes?(r.verified?'Downloaded ':'Payload ')+(r.bytes/1e6).toFixed(2)+' MB':n?.responseEnd?'Byte count unavailable':'Downloading…';
+   output.textContent='207 · '+(mobile?'Mobile':'Desktop')+'\nFirst image '+(r.first?sec(r.first):'≈'+sec(seen))+
+    '\nLive motion '+sec(r.action)+'\nCube launch '+sec(r.launch)+'\n\nVisit '+id.slice(0,6)+' · 1 file\n'+size+
+    '\n'+(r.verified?'Network confirmed':'Transfer unverified');
+  }
+  if(!r.launch&&now<180000)requestAnimationFrame(sample);
+  else if(!r.bytes&&now<180000)setTimeout(sample,500);
+ }
+ requestAnimationFrame(sample);
+})();
+</script></body></html>
