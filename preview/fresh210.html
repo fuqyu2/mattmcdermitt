@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matt McDermitt · 210 fresh visit</title>
+<link rel="icon" href="data:,">
+<style>html{background:black;color:white}</style></head><body>
+<script>
+(async()=>{
+ const mobile=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700;
+ const device=mobile?'mobile':'desktop';
+ const id=Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('');
+ const suffix='?visit210='+id;
+ const page='GLIMMER2-CODEX-210-'+device+'.html';
+ const isAsset=u=>typeof u==='string'&&/^assets210\/[\w.-]+$/.test(u);
+ const original=window.fetch.bind(window);
+ const response=await original(page+suffix,{cache:'no-store'});
+ if(!response.ok)throw Error(response.status);
+ let html=await response.text();
+ const htmlTiming=performance.getEntriesByName(response.url).at(-1);
+ if(!html.includes('GLIMMER2 CODEX 210 |'))throw Error('Wrong response');
+ html=html.replace(/src="(assets210\/[\w.-]+\.js)"/g,'src="$1'+suffix+'"')
+          .replace("if(/[#&]time210\\b/.test(location.hash)){","if(true){")
+          .replace("document.body.appendChild(o);","document.body.appendChild(o);const times210=window.meter210(o);")
+          .replace("o.textContent='210","times210.textContent='210");
+ document.open();
+ const native=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+ Object.defineProperty(HTMLImageElement.prototype,'src',{...native,set(u){native.set.call(this,isAsset(u)?u+suffix:u)}});
+ window.fetch=(url,opts)=>isAsset(url)?original(url+suffix,{...opts,cache:'no-store'}):original(url,opts);
+ window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
+ window.meter210=o=>{
+   const line=document.createElement('div');
+   o.append(line);
+   const times=document.createElement('div');
+   o.prepend(times);
+   const measure=()=>{
+     const entries=performance.getEntriesByType('resource').filter(r=>r.name.endsWith(suffix)&&r.responseEnd>0);
+     if(htmlTiming&&!entries.some(r=>r.name===response.url))entries.unshift(htmlTiming);
+     const completed=entries.filter(r=>!r.responseStatus||r.responseStatus===200);
+     const encoded=completed.every(r=>r.encodedBodySize>0);
+     const decoded=completed.every(r=>r.decodedBodySize>0);
+     const bytes=completed.reduce((n,r)=>n+(encoded?r.encodedBodySize:r.decodedBodySize||0),0);
+     const verified=completed.some(r=>r.name===response.url)&&completed.every(r=>r.transferSize>300);
+     const report=window.freshReport210={id,count:completed.length,bytes,encoded,verified,failed:entries.length-completed.length};
+     line.textContent='\nVisit '+id.slice(0,6)+' · '+report.count+' responses\n'+
+       (!completed.length||(!encoded&&!decoded)?'Byte count unavailable':(encoded?'Downloaded ':'Unpacked ')+(bytes/1e6).toFixed(2)+' MB')+
+       '\n'+(report.failed?'Request failed':verified?'Network confirmed':'Transfer unverified');
+   };
+   measure();
+   try{new PerformanceObserver(measure).observe({entryTypes:['resource']})}catch{setInterval(measure,500)}
+   return times;
+ };
+ document.write(html);
+ document.close();
+})().catch(()=>{document.body.textContent='Unable to load 210. Reload to retry.'});
+</script></body></html>
