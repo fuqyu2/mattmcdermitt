@@ -1,0 +1,242 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>Matt McDermitt — Director</title>
+<style>
+html,body{margin:0;background:#000;color:white;height:100%;overflow:hidden;overscroll-behavior:none;font:14px Arial,sans-serif}
+*{box-sizing:border-box}button{touch-action:manipulation;cursor:pointer;border:none}
+[hidden]{display:none!important}
+#film,#stage,#work,#flare{position:fixed;inset:0;width:100%;height:100%;border:0}
+#stage{background:#000;z-index:2}
+#film{object-fit:cover;pointer-events:none}
+@media(min-aspect-ratio:3/4){#film{object-fit:contain}}
+#flare{pointer-events:none;background:white;opacity:0;z-index:12}
+#press{position:fixed;top:61%;left:50%;transform:translateX(-50%);padding:22px;color:#f2faff;background:transparent;font:600 12px Arial,sans-serif;letter-spacing:.28em;text-indent:.28em;text-shadow:0 1px 4px #000;z-index:5}
+#meter{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;text-align:left;white-space:pre;color:#fff;background:rgba(12,12,14,.83);padding:9px 11px;border-radius:6px;font:11px/1.46 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+#meter.small{opacity:.65;padding:8px}
+#alert{position:fixed;bottom:26%;left:50%;transform:translateX(-50%);padding:10px;background:#111;color:white;z-index:21}
+#panel171{font-family:Arial,sans-serif}
+#nav171 #work171[aria-busy=true]{background:#79f2ff}
+/* Portfolio tabs */
+@keyframes in171{from{transform:translate3d(calc(100% + 2px),0,0)}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){#nav171:not(.arrived207){animation:in171 .54s cubic-bezier(.20,.76,.19,1) both}}
+#nav171{position:fixed;right:0;top:calc(56px + env(safe-area-inset-top,0px));z-index:7;display:grid;gap:var(--gap203);background:transparent;--gap203:2px;--corner203:3px;--cap203:10px}
+#nav171 button{border-radius:var(--corner203) 0 0 var(--corner203);overflow:hidden}
+#nav171 button svg{display:block;pointer-events:none;fill:currentColor;height:var(--cap203);width:auto;shape-rendering:geometricPrecision}
+#nav171 button svg path{fill-rule:evenodd}
+
+
+#nav171[hidden],#panel171[hidden],#panel171 [hidden]{display:none}
+#nav171 button,#panel171 button{appearance:none;border:0;cursor:pointer;font:500 14px/1.1 Arial,sans-serif;letter-spacing:.01em;color:#111;background:#bdbdbd;touch-action:manipulation}
+#nav171 button{display:grid;place-items:center;width:calc(82px + env(safe-area-inset-right,0px));height:48px;box-sizing:border-box;padding:0 env(safe-area-inset-right,0px) 0 0;background:#ccc;color:#0a0a0a;font:700 13px/1 Arial,sans-serif;letter-spacing:.075em;text-transform:uppercase}
+#nav171 button:is([aria-expanded=true],:active,:focus-visible){background:#111;color:white;box-shadow:inset 3px 0 white}
+@media(hover:hover){
+#nav171 #work171:hover{background:#00ffff;color:#060606;box-shadow:none}
+#nav171 #info171:hover{background:#ffff00;color:#060606;box-shadow:none}
+}
+#panel171 button:hover{background:#e4e4e4}
+#nav171 button:focus-visible,#panel171 button:focus-visible{outline:2px solid white;outline-offset:-3px}
+#panel171{position:fixed;top:50%;right:calc(86px + env(safe-area-inset-right,0px));transform:translateY(-50%);max-height:80dvh;width:min(310px,calc(100vw - 102px - env(safe-area-inset-right,0px)));overflow:auto;overscroll-behavior:contain;background:#171717;color:#f5f5f5;z-index:7;font:14px/1.4 Arial,sans-serif;box-shadow:0 8px 38px #0006}
+#panel171 header{display:flex;align-items:center;justify-content:space-between;padding-left:16px;border-bottom:1px solid #444}
+#panel171 button{padding:12px 16px;text-align:left;display:block;width:100%;background:transparent;color:inherit;min-height:44px}
+#panel171 header button{width:auto;font-size:20px}
+#panel171 button:hover{color:#111;background:#ddd}
+#panel171 strong,#panel171 small{display:block;line-height:1.35}
+#panel171 small{opacity:.76;font-size:13px}
+#bio171{padding:20px 16px;font-size:14px}
+#panel171 #light179{width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 0 0;margin-top:16px;border-top:1px solid #ffffff33;min-height:44px;font:inherit;color:inherit;background:none}
+#light179::after{content:"Off";font-weight:600;color:#b8c7ce}
+#light179[aria-pressed=true]::after{content:"On";color:#b2f3e8}
+#light179:hover{color:#d1faff!important}
+#bio171 strong{font-size:19px;letter-spacing:-.035em;margin-bottom:5px}
+#panel171 #home171{border-top:1px solid #444}
+#flash171{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:6;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0%,#f6ffffed 6%,#c8eeff66 22%,transparent 55%)}
+@media(pointer:coarse),(max-width:600px){#nav171{--gap203:2px;--corner203:3px;--cap203:10px}#nav171 button{width:calc(66px + env(safe-area-inset-right,0px));font-size:11.5px;height:46px}#panel171{right:calc(70px + env(safe-area-inset-right,0px));width:min(300px,calc(100vw - 78px - env(safe-area-inset-right,0px)))}}
+
+#nav171 #work171[aria-busy=true]{background:#86ffff;animation:wait 1s infinite alternate}
+@keyframes wait{to{background:#dbffff}}
+</style></head><body>
+<iframe id="work" title="Work" allow="autoplay; fullscreen" allowfullscreen inert></iframe>
+<main id="stage"><video id="film" playsinline webkit-playsinline muted autoplay preload="auto" disableremoteplayback disablepictureinpicture></video>
+<button id="press" hidden>PRESS</button>
+<nav id="nav171" aria-label="Portfolio" hidden>
+<button type="button" id="work171" aria-controls="panel171" aria-expanded="false" aria-label="Work"><svg aria-hidden="true" focusable="false" viewBox="0 0 90 20" width="90" height="20"><path transform="translate(0 0)" d="M0 1H4.2L7.45 14.4 11 1H15L18.55 14.4 21.8 1H26L20.9 19H16.55L13 6.15 9.45 19H5.1Z"/><path transform="translate(28 0)" d="M10 .1C16.1 .1 20 4 20 10S16.1 19.9 10 19.9 0 16 0 10 3.9 .1 10 .1ZM10 3.5C6.25 3.5 4 6.1 4 10S6.25 16.5 10 16.5 16 13.9 16 10 13.75 3.5 10 3.5Z"/><path transform="translate(52 0)" d="M0 1H8.9C13.42 1 16 3.16 16 7 16 9.72 14.57 11.61 12 12.41L16.68 19H12L7.8 12.91H4V19H0ZM4 4.28V9.73H8.53C10.8 9.73 12 8.86 12 7S10.8 4.28 8.53 4.28Z"/><path transform="translate(72 0)" d="M0 1H4V9.19L12.06 1H17.09L9.44 8.66 17.55 19H12.55L6.63 11.36 4 13.97V19H0Z"/></svg></button>
+<button type="button" id="info171" aria-controls="panel171" aria-expanded="false" aria-label="Info"><svg aria-hidden="true" focusable="false" viewBox="0 0 66 20" width="66" height="20"><path transform="translate(0 0)" d="M0 1H4V19H0Z"/><path transform="translate(9 0)" d="M0 1H4L13 13.14V1H17V19H13L4 6.86V19H0Z"/><path transform="translate(31 0)" d="M0 1H14V4.4H4V8.65H12.95V12H4V19H0Z"/><path transform="translate(46 0)" d="M10 .1C16.1 .1 20 4 20 10S16.1 19.9 10 19.9 0 16 0 10 3.9 .1 10 .1ZM10 3.5C6.25 3.5 4 6.1 4 10S6.25 16.5 10 16.5 16 13.9 16 10 13.75 3.5 10 3.5Z"/></svg></button>
+</nav>
+<aside id="panel171" aria-labelledby="head171" hidden>
+<header><span id="head171"></span><button type="button" aria-label="Close panel" id="dismiss171">×</button></header>
+<div id="bio171"><strong>Matt McDermitt</strong>Music video director<br>Los Angeles<button type="button" id="light179" aria-pressed="false" aria-keyshortcuts="Shift+L">Reduce flashes</button></div>
+<div id="list171" hidden></div><button type="button" id="home171">← opening</button>
+</aside></main>
+<div id="flare"></div><button id="meter" aria-label="Toggle test details"></button><a href="./" id="alert" hidden>Retry</a>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), v=$('film'),stage=$('stage'),work=$('work'),meter=$('meter'),rail=$('nav171'),panel=$('panel171'),tab=$('work171'),info=$('info171'),press=$('press');
+const params=new URLSearchParams(location.search),start=+params.get('start'),offset=start>0&&performance.timeOrigin-start<30000?Math.max(performance.timeOrigin-start,0):0;
+const clock=()=>performance.now()+offset,id=Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(16).padStart(8,'0')).join(''),fresh=p=>p+'?fresh='+id;
+const intro=6.5,period=7,end=intro+period,framePeriod=1/60,filmUrl=fresh('wall.mp4'),poster=fresh('poster.jpg');
+const metric=window.result212={id,route:'Opening',first:0,motion:0,loop:0,stalls:0,seamWait:0,maxGap:0,ready:0,work:'waiting',bytes:0,cut:0};
+let parked=true,active=false,entering=false,queued=false,loaded=false,firstTap=0,stalled=0,last=0,lastMedia=0,tabs=false,quiet=false,gaps=0;
+const sec=x=>x?(x/1000).toFixed(2)+'s':'…';
+const fail=msg=>{$('alert').textContent=msg+' · Retry';$('alert').hidden=false};
+function report(){
+ const p=metric,entries=performance.getEntriesByType('resource').filter(x=>x.name.includes(id)),nav=performance.getEntriesByType('navigation')[0];
+ const clips=loaded?work.contentWindow.performance.getEntriesByType('resource').filter(x=>x.name.includes(id)):[];
+ if(wasFallback&&!readerDone)p.bytes=entries.filter(x=>x.name.includes('wall.mp4')).reduce((s,e)=>s+e.encodedBodySize,0);
+ const bytes=clips.reduce((a,b)=>a+b.encodedBodySize,0)+entries.filter(x=>!x.name.includes('wall.mp4')).reduce((s,e)=>s+e.encodedBodySize,nav?.encodedBodySize||0)+p.bytes;
+ p.total=bytes;
+ meter.textContent=meter.classList.contains('small')?'212 · '+p.route:
+ '212 · '+p.route+' · '+id.slice(0,6)+'\nOpening '+sec(p.first)+'  Motion '+sec(p.motion)+
+ '\nWORK '+(p.ready?sec(p.ready):p.work)+(queued?' · queued':'')+(p.cut?'  Tap '+sec(p.cut):'')+
+ '\nLoops '+p.loop+'  Stalls '+p.stalls+'  Loop gap '+(p.loop?Math.round(p.seamWait)+'ms':'–')+
+ '\nDrops '+(p.dropped??'-')+'  Max gap '+Math.round(p.maxGap)+'ms'+
+ '\nFilm '+(p.bytes/1e6).toFixed(2)+' MB  Total '+(bytes/1e6).toFixed(2)+' MB'+
+ (entries.length>=3&&clips.length>0&&entries.concat(clips).every(x=>x.transferSize>0)?'\nNetwork confirmed':'');
+}
+meter.onclick=()=>{meter.classList.toggle('small');report()};
+
+function toggleQuiet(set){
+ quiet=set;$('light179').setAttribute('aria-pressed',String(set));
+ try{localStorage.setItem('ml-flashes-193',set?'1':'0')}catch{}
+ if(loaded){const btn=work.contentDocument?.getElementById('light179');if(btn&&btn.getAttribute('aria-pressed')!==String(set))btn.click()}
+ v.style.filter=set?'brightness(.67) contrast(.78)':'';
+}
+try{toggleQuiet(localStorage.getItem('ml-flashes-193')==='1')}catch{}
+$('light179').onclick=()=>toggleQuiet(!quiet);
+function dismiss(){panel.hidden=true;info.setAttribute('aria-expanded','false')}
+info.onclick=()=>{if(entering)return;queued=false;tab.removeAttribute('aria-busy');if(!panel.hidden)return dismiss();
+ $('head171').textContent='info';$('home171').hidden=$('list171').hidden=true;panel.hidden=false;info.setAttribute('aria-expanded','true')};
+$('dismiss171').onclick=dismiss;
+stage.addEventListener('click',e=>{if(!rail.contains(e.target)&&!panel.contains(e.target)){dismiss();if(!press.hidden)play()}});
+function initWork(){
+ if(loaded)return;loaded=true;metric.work='downloading';metric.downloadAt=clock();
+ work.src=fresh('work.html')+'#mobile&noopen';
+}
+function flash(){
+ const f=$('flare');f.style.background=quiet?'#111':'white';
+ f.animate([{opacity:quiet?.82:1},{opacity:0}],{duration:quiet?140:205,easing:'ease-out'});
+}
+function enter(){
+ if(active||entering)return;
+ dismiss();queued=true;tab.setAttribute('aria-busy','true');if(!metric.ready||!parked){if(loaded===false&&wasFallback)initWork();return}
+ entering=true;
+ if(!work.contentWindow.enter212()){entering=false;return fail('WORK unavailable')}
+ queued=false;rail.hidden=true;
+}
+tab.onclick=()=>{if(!queued)firstTap=clock();enter()};
+addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==work.contentWindow||e.data?.build!==212)return;
+ switch(e.data.type){
+ case 'error':fail('WORK download interrupted');break;
+ case 'graphics':metric.work='preparing';metric.graphics=clock();break;
+ case 'ready':if(lastWorkCheck)$('alert').hidden=true;metric.ready=clock();metric.passes=e.data.extra;if(queued)enter();break;
+ case 'cut':if(!entering)return;
+  active=true;entering=false;metric.cut=clock()-firstTap;flash();work.inert=false;stage.hidden=true;v.pause();tab.removeAttribute('aria-busy');work.focus();break;
+ case 'parked':parked=true;if(queued)enter();break;
+ case 'home':if(!active)return;parked=false;
+  active=false;work.inert=true;stage.hidden=false;rail.hidden=false;last=0;flash();play();break;
+ }
+ report()
+});
+let usingStream=false,source,buf,ptr=0,frags=[],wasFallback=false,videoData,init=false,readerDone=false;
+const type='video/mp4; codecs="avc1.64002a"',MS=window.ManagedMediaSource||window.MediaSource;
+async function play(){
+ if(active)return;
+ try{await v.play();press.hidden=true}
+ catch(e){if(e.name==='NotAllowedError'){press.hidden=false;initWork()}else if(e.name!=='AbortError'&&!active)fallback(e.name)}
+}
+v.defaultMuted=v.muted=true;v.disableRemotePlayback=true;
+v.poster=poster;
+v.addEventListener('canplay',()=>{if(!active&&v.paused&&press.hidden)play()});
+const still=new Image();still.onload=()=>requestAnimationFrame(()=>{if(!metric.first)metric.first=clock()});still.src=poster;
+addEventListener('pageshow',e=>{if(e.persisted)location.replace('./')});
+press.onclick=e=>{e.stopPropagation();play()};
+function paint(now,m){
+ if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(paint);
+ if(active||document.hidden||v.paused)return;
+ const t=m?.mediaTime??v.currentTime;
+ if(!metric.first)metric.first=clock();
+ if(t>=framePeriod*.9&&!metric.motion)metric.motion=clock();
+ if(t>=3.68&&!tabs){tabs=true;rail.hidden=false;rail.addEventListener('animationend',()=>rail.classList.add('arrived207'),{once:true})}
+ if(last&&t!==lastMedia){
+  const dt=now-last;
+  metric.maxGap=Math.max(metric.maxGap,dt);metric.dropped=v.getVideoPlaybackQuality?.().droppedVideoFrames;
+  if(dt>90)gaps++;
+  if(usingStream&&t>=end+period*metric.loop){
+    metric.loop=1+Math.floor((t-end)/period);metric.seamWait=Math.max(metric.seamWait,dt)
+  }
+ }
+ if(t!==lastMedia){last=now;lastMedia=t}
+}
+if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(paint);else v.addEventListener('timeupdate',()=>paint(performance.now()));
+v.addEventListener('playing',()=>{press.hidden=true;if(stalled&&clock()-stalled>90)metric.stalls++;stalled=0});
+v.addEventListener('waiting',()=>{if(metric.motion&&!stalled&&!active&&!document.hidden)stalled=clock()});
+v.addEventListener('pause',()=>{last=0;if(!active&&!document.hidden&&!v.ended&&v.readyState>=2)press.hidden=false});
+document.addEventListener('visibilitychange',()=>{last=0;stalled=0;if(!document.hidden&&!active&&press.hidden)play()});
+v.addEventListener('ended',()=>{if(wasFallback&&!active){v.currentTime=intro;metric.loop++;play()}});
+v.addEventListener('error',()=>fallback('media '+v.error?.code));
+function fallback(reason){
+ if(wasFallback){fail('Film unavailable');return}
+ wasFallback=true;usingStream=false;metric.reason=String(reason);metric.route='MP4 fallback';
+ const t=v.currentTime;frags=[];v.src=readerDone?URL.createObjectURL(new Blob([videoData],{type:'video/mp4'})):filmUrl;
+ if(t>0)v.currentTime=t<intro?t:intro+(t-intro)%period;
+ if(!readerDone)metric.bytes=0;
+ play();initWork();
+}
+function pump(){
+ if(!usingStream||!buf||buf.updating||source.readyState!=='open')return;
+ try{
+  const now=v.currentTime;
+  if(buf.buffered.length&&buf.buffered.start(0)<now-15){buf.remove(0,Math.floor(now-8));return}
+  if(ptr*.5>now+19)return;
+  const i=ptr<27?ptr:13+(ptr-27)%14;
+  if(!frags[i]||(!readerDone&&ptr>=27))return;
+  buf.timestampOffset=(ptr-i)*.5;
+  buf.appendBuffer(frags[i]);ptr++;
+ }catch(e){fallback(e.message)}
+}
+async function stream(){
+ if(!MS?.isTypeSupported(type))return fallback('unsupported');
+ source=new MS();usingStream=true;metric.route=window.ManagedMediaSource?'MMS':'MSE';
+ source.addEventListener('sourceopen',()=>{
+  try{
+   if(buf||!usingStream)return;
+   buf=source.addSourceBuffer(type);
+   buf.addEventListener('updateend',pump);buf.addEventListener('error',()=>fallback('decode'));
+   pump();play()
+  }catch(e){fallback(e.message)}
+ });
+ source.addEventListener('startstreaming',pump);
+ v.src=URL.createObjectURL(source);
+ const res=await fetch(filmUrl,{cache:'no-store',priority:'high'});
+ if(!res.ok||!res.body)throw Error('HTTP '+res.status);
+ const reader=res.body.getReader(),data=videoData=new Uint8Array(10899612),ends=[109428, 540842, 1116542, 1534781, 1968666, 2370325, 2793865, 3207910, 3612948, 3988280, 4405590, 4831808, 5221310, 5622539, 6018883, 6412375, 6819125, 7255129, 7653394, 8068276, 8472209, 8866382, 9274806, 9667479, 10096319, 10472561, 10899612];
+ let pos=0,k=0;
+ for(;;){
+  const {done,value}=await reader.read();if(done)break;
+  if(!usingStream){reader.cancel();return}
+  data.set(value,pos);pos+=value.length;metric.bytes=pos;
+  while(k<ends.length&&pos>=ends[k]){
+   frags.push(data.subarray(k?ends[k-1]:0,ends[k]));k++;pump();
+   if(k===27||k*.5-v.currentTime>=2.35)initWork()
+  }
+ }
+ if(k!==27)throw Error('incomplete');
+ readerDone=true;
+}
+let prevTime=-1,frozen=0;
+setTimeout(()=>{if(usingStream&&!buf&&!metric.motion)fallback('stream did not open')},4500);
+let lastWorkCheck=0;
+setInterval(()=>{
+ if(loaded&&!metric.ready&&!active&&clock()-metric.downloadAt>65000&&!lastWorkCheck){
+  lastWorkCheck=1;fail('WORK is taking too long')
+ }
+},2000);
+setInterval(()=>{pump();
+ if(!active&&!document.hidden&&!v.paused&&v.currentTime===prevTime&&v.buffered.length&&v.buffered.end(v.buffered.length-1)>prevTime+.65){
+   if(++frozen===5){metric.stalls++;v.currentTime+=framePeriod;play();frozen=0}
+ }else{prevTime=v.currentTime;frozen=0}
+ if(!active&&!document.hidden&&!metric.motion&&v.paused&&v.readyState>=2)press.hidden=false},120);
+setInterval(report,350);report();stream().catch(e=>fallback(e.message));
+
+
+</script></body></html>
