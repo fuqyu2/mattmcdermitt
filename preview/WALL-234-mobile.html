@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Matt McDermitt — Wall 234</title>
+<style>
+body{margin:0;background:black}video,button{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+button{border:none;background:transparent;color:white;font:600 15px system-ui;cursor:pointer}
+</style>
+<video id="wall" muted playsinline loop disablepictureinpicture preload="auto"></video>
+<video id="intro" muted playsinline autoplay disablepictureinpicture preload="auto"></video>
+<button aria-label="Enter work"></button>
+<script>
+const base=location.protocol==='file:'?'../233/':'233/';
+const a=document.querySelector('#intro'), b=document.querySelector('#wall'), btn=document.querySelector('button');
+const work=base+'GLIMMER2-CODEX-233-mobile.html?work233#mobile';
+let active=a, blocked=false;
+function start(v){
+ v.muted=true;
+ v.play().catch(e=>{if(active===v&&e.name!=='AbortError'){blocked=true;btn.textContent='PLAY'}});
+}
+function cue(){if(!b.hasAttribute('src'))b.src=base+'media/229-loop-mobile.mp4'}
+function swap(){
+ if(active===b)return;
+ cue();active=b;
+ const show=()=>{a.hidden=true;a.pause()};
+ if(b.requestVideoFrameCallback)b.requestVideoFrameCallback(show);
+ else b.addEventListener('playing',()=>requestAnimationFrame(()=>requestAnimationFrame(show)),{once:true});
+ start(b);
+}
+a.onended=swap;a.onerror=swap;
+a.onplaying=cue;
+b.onplaying=()=>{
+ if(document.querySelector('link'))return;
+ const l=document.createElement('link');l.rel='prefetch';l.href=work;document.head.append(l);
+};
+btn.onclick=()=>{if(blocked){blocked=false;btn.textContent='';start(active)}else location.assign(work)};
+document.onvisibilitychange=()=>{if(document.hidden)active.pause();else if(!blocked)start(active)};
+window.onpageshow=()=>{if(!blocked&&active.paused)start(active)};
+a.src=base+'media/228-opening-mobile.mp4';start(a);
+</script>
