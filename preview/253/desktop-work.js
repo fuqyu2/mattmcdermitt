@@ -10065,14 +10065,29 @@ vec3 orient252(vec3 v){
   v.yz=v.yz*x.x+vec2(v.z,-v.y)*x.y;
   return v;
 }
+// Cross section of a feathered strip in the rotating studio. u is a
+// distance across the bank, v is along its length. Point and direction
+// are both in the studio frame. Use the same profile for the lens return.
+float strip253(vec3 q){
+  float u=dot(q,vec3(.726,.626,-.284))-.137;
+  float v=dot(q,vec3(-.624,.763,.089));
+  float reach=1.-.32*smoothstep(.81,1.51,abs(v));
+  float field=1.-smoothstep(.263,1.075,abs(u));
+  return .215+.785*field*reach;
+}
+
 // Limit only positive additional light in display space. 252's faint
 // returns are retained, the strongest travel halfway from base to lit.
 vec3 add253=vec3(0.);
-vec3 reduced253(vec3 lit,vec3 bare){
+float plane253=1.;
+float panel253(vec3 p,vec3 r){
+  return strip253(orient252(r+.235*(p+block245[29].xyz)));
+}
+vec3 reduced253(vec3 lit,vec3 bare,float acceptance){
   vec3 a=sqrt(max(bare,vec3(0.))),b=sqrt(max(lit,vec3(0.)));
   vec3 d=max(vec3(0.),b-a);
-  float k=.512*smoothstep(.068,.62,max(max(d.x,d.y),d.z));
-  vec3 c=b-k*d;
+  float k=.485*smoothstep(.068,.62,max(max(d.x,d.y),d.z));
+  vec3 c=b-(1.-(1.-k)*acceptance)*d;
   return c*c;
 }
 // Passive dark flags in front of the studio. Different projections for
@@ -10329,6 +10344,7 @@ vec3 body230(vec3 n,vec3 u,vec3 v,vec3 rd,vec3 d,float F,float lod,float side,fl
     add253=guard*plates/(1.+.42*plates+.42*body);
     body+=add253-.29*guard*body;
     add253*=.974+.051*scatter.g;
+    plane253=panel253(uR*vPl,r);
   }
 
   return body*(.974+.051*scatter.g);
@@ -10513,7 +10529,7 @@ float tw=1.+uLy.w*(.6*sin(uLy.z*(1.7+2.2*h1)+6.2831853*h2)+.4*sin(uLy.z*(4.1+3.*
   vec3 glass175=p371(1.-exp(-1.12*light-1.07*max(light-.25,vec3(0.))));
   if(!(uTitle224>.5)&&max(max(add253.x,add253.y),add253.z)>.012){
     vec3 bare=max(vec3(0.),light-add253*uG71.x*mix(.91,.76,fm));
-    glass175=reduced253(glass175,p371(1.-exp(-1.12*bare-1.07*max(bare-.25,vec3(0.)))));
+    glass175=reduced253(glass175,p371(1.-exp(-1.12*bare-1.07*max(bare-.25,vec3(0.)))),.23+.77*plane253);
   }
   if(uX139.w>0.)glass175+=face140(f,rd,n,rr,qm,fm,film);
   if(fm<1.&&uPulse202.w>0.)glass175+=internal202(n,rd,0.)*(1.-fm);
@@ -10615,7 +10631,11 @@ vec3 polished230(vec3 nl,vec3 rd,vec3 rw,float F,float key246,vec3 studio){
     float exposure=max(.08,uG71.x)*(1.+uG71.z)*(1.-ao);
     vec3 full=develop224((cut+gain)*exposure);
     if(max(gain.x,max(gain.y,gain.z))*exposure<.012)return full;
-    return reduced253(full,develop224(cut*exposure));
+    vec3 cw=vec3(.2126,.7152,.0722);
+    float outer=dot(cw,first+rim);
+    float inner=dot(cw,inside+second);
+    float factor=mix(panel253(uR*vPl,rw),panel253(uR*(outOK?end:p),uR*(outOK?hitRay:axis)),inner/max(.0001,outer+inner));
+    return reduced253(full,develop224(cut*exposure),.14+.86*factor);
   }
 
   return develop224(cut*max(.08,uG71.x)*(1.+uG71.z)*(1.-ao));
@@ -13369,7 +13389,7 @@ void main(){
 }`;
 // A single ordered upload for current and previous pose, view and ID.
 // A separate VAO keeps the glass geometry and its attribute divisors intact.
-let flowVA245,flowBuf245,flowMesh245,flowData245;
+let flowVA245,flowBuf245,flowMesh245,flowData245,yaw253=0;
 function flowBatch245(items){
  if(!flowVA245){
    flowVA245=gl.createVertexArray();flowBuf245=gl.createBuffer();REG.buf++;REG.vao++;
@@ -13390,6 +13410,7 @@ function flowBatch245(items){
  }else gl.bindBuffer(gl.ARRAY_BUFFER,flowBuf245);
  if(items.length*40>flowData245.length)flowData245=new Float32Array(items.length*40);
  const seconds253=performance.now()*.001;
+ yaw253=seconds253*(2*Math.PI/14.4);
  const group253=seconds253*1.309,secondary253=seconds253*.873+.64;
  let at=0;
  for(const o of items){
@@ -13416,7 +13437,7 @@ function flowBatch245(items){
 }
 
 const mp=mkProg(vs,fs,'cut motion'),rp=mkProg(VS_POST,frag,'cut reconstruction');
-const spill249=mkProg("#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aP;\nlayout(location=3) in mat4 uNow;\nlayout(location=11) in vec4 eye;\nlayout(location=12) in vec4 tag;\nuniform vec2 uScreen;\nflat out vec4 line;\nflat out vec4 guide;\nflat out vec4 key253;\nflat out vec2 split253;\nout vec4 trace;\nvec2 screen(vec3 p){\n  vec4 b=uNow*vec4(p,1.);\n  return (b.xy/max(.001,b.w)*.5+.5)*uScreen;\n}\nvoid main(){\n  int e=gl_VertexID/6,axis=e>>2;\n  vec3 t=axis==0?vec3(1,0,0):axis==1?vec3(0,1,0):vec3(0,0,1);\n  vec3 a=t.yzx*((e&1)==0?-1.:1.),b=t.zxy*((e&2)==0?-1.:1.);\n  gl_Position=vec4(2.,2.,0.,1.);\n  bool showA=dot(a,eye.xyz)>1.,showB=dot(b,eye.xyz)>1.;\n  if(showA==showB||tag.z>.5)return;\n  const float face=.952,k=.9004040443,joint=(1.+k*face)/(1.+k);\n  vec3 f=showA?a:b,g=showA?b:a;\n  bool first=dot(f+k*g,eye.xyz)<=1.+k*face;\n  bool second=dot(k*f+g,eye.xyz)<=1.+k*face;\n  vec3 ridge=first?f+face*g:second?joint*(a+b):face*f+g;\n  float extent=!first&&second?1.+2.*(face-joint):face;\n  vec2 center=screen(vec3(0.));\n  vec2 start=screen(ridge-t*extent),end=screen(ridge+t*extent);\n  vec2 along=end-start;\n  float span=length(along);\n  if(span<.72)return;\n  along/=span;\n  vec2 n=vec2(-along.y,along.x);\n  if(dot(n,start-center)<0.)n=-n;\n  float radius=max(1.,dot(n,start-center));\n  float scale=clamp(.072*radius,3.9,22.);\n  vec2 dir=vec2(eye.w,tag.w);\n  float amp=length(dir);\n  if(amp<.014)return;\n  dir/=amp;\n  float den=dot(dir,n);\n  if(abs(den)<.24)return;\n  bool back=den<0.;\n  if(back){\n    float lateral=dot(dir,along);\n    amp*=.54*smoothstep(.25,.91,abs(lateral)+.49*amp);\n    dir=-dir;\n    den=-den;\n  }\n  if(amp<.014)return;\n  float centerX=dot(center-start,along)+radius*dot(dir,along)/den;\n  float lengthX=clamp(radius*.174/max(.56,den),8.,.38*span+8.);\n  if(centerX < -3.7*lengthX || centerX>span+3.7*lengthX)return;\n  // Project the second cut instead of translating a screen-space duplicate.\n  float tHit=clamp(2.*centerX/span-1.,-1.,1.)*extent;\n  vec2 surface=screen(ridge+t*tHit);\n  vec2 ref=screen((face-.005)*(a+b)+t*tHit);\n  vec2 shift=surface-ref;\n  float ratio=clamp(dot(shift,n)/scale,.16,.45);\n  float joint253=smoothstep(.49,.99,abs(tHit));\n  key253=vec4(centerX,1./lengthX,amp*(.91+.24*joint253),back?.21:.52+.46*joint253);\n  split253=vec2(clamp(-dot(shift,along)/lengthX-.32*dot(dir,along)/den,-.77,.77),ratio);\n  int i=gl_VertexID%6;\n  float x=(i==0||i==2||i==3)?max(-scale,centerX-3.7*lengthX):min(span+scale,centerX+3.7*lengthX);\n  float y=i==0||i==1||i==4?-.59:1.45;\n  vec2 base=start+along*x;\n  vec2 p=base+n*(y*scale);\n  trace=vec4(base,x,y);\n  line=vec4(along,span,scale);\n  guide=vec4(n,tag.x,clamp(radius*.010,1.23,2.8));\n  gl_Position=vec4(2.*p/uScreen-1.,.00001*aP.x,1.);\n}\n","#version 300 es\nprecision highp float;\nuniform highp sampler2D uFlow,uGlass;\nuniform float uGain;\nuniform vec2 uScreen;\nflat in vec4 line;\nflat in vec4 guide;\nflat in vec4 key253;\nflat in vec2 split253;\nin vec4 trace;\nout vec4 outColor;\nvoid main(){\n  float d=(trace.z-key253.x)*key253.y;\n  float end=min(trace.z,line.z-trace.z);\n  float dx=min(0.,end)/line.w;\n  float y=trace.w+.119;\n  float yy=y*y,xx=d*d;\n  // At the miter adjacent edges see the same source. Share the developed\n  // light after the shoulder so saturated returns cannot stack to white.\n  float joint=.49+.51*smoothstep(.40,1.27,end/line.w);\n  float fall=key253.z*uGain;\n  float e=d-split253.x;\n  float v=trace.w+split253.y;\n  // Narrow white image, lower-intensity return through the near bevel,\n  // one tangential streak and a faint lens response. No image slides over a face.\n  vec4 l=exp(-vec4(1.74*xx+16.5*yy,3.12*e*e+36.*v*v,\n                   .28*xx+45.*yy,1.17*xx+2.86*trace.w*trace.w)-6.*dx*dx);\n  if(fall*dot(l,vec4(1.42,.53,.30,.22))<.003)discard;\n  ivec2 size=textureSize(uFlow,0)-1;\n  float pad=min(guide.w+.51,.41*line.z);\n  vec2 q=trace.xy+line.xy*(clamp(trace.z,pad,line.z-pad)-trace.z);\n  vec2 tap=q-guide.xy*guide.w;\n  float id=texelFetch(uFlow,clamp(ivec2(tap-guide.xy*.54),ivec2(0),size),0).z;\n  if(abs(id-guide.z)>.0019)discard;\n  ivec2 fp=clamp(ivec2(gl_FragCoord.xy),ivec2(0),size);\n  float top=texelFetch(uFlow,fp,0).z;\n  if(top>.0019&&abs(top-guide.z)>.0019)discard;\n  vec3 glass=textureLod(uGlass,tap/uScreen,0.).rgb;\n  vec3 base=texelFetch(uGlass,fp,0).rgb;\n  float sampleY=dot(glass,vec3(.2126,.7152,.0722));\n  float polish=smoothstep(.22,.91,sampleY);\n  float through=key253.w;\n  float primary=(1.46*l.x+.32*l.z)*(.68+.51*polish);\n  float second=l.y*(.31+.51*through)*(.45+.68*polish);\n  // Dispersion at a joint is smaller than the width of the secondary image.\n  vec3 rgb=mix(vec3(.882,.953,1.),vec3(1.,.983,.944),.42+.41*l.x)*primary\n          +mix(vec3(.74,.91,1.),vec3(1.,.908,.727),through)*second\n          +vec3(.907,.958,1.)*(.22*l.w);\n  vec3 light=fall*rgb;\n  // Linear to 30% of remaining range, then curve to a flat 50% ceiling.\n  vec3 room=max(1.-base*uGain,vec3(.0001));\n  vec3 v1=min(light,.70*room);\n  vec3 knee=max(vec3(0.),v1-.30*room);\n  outColor=vec4(joint*(v1-1.25*knee*knee/room),0.);\n}\n",'edge diffusion');let lens249=false;
+const spill249=mkProg("#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aP;\nlayout(location=3) in mat4 uNow;\nlayout(location=11) in vec4 eye;\nlayout(location=12) in vec4 tag;\nuniform vec2 uScreen;\nuniform vec2 uYaw253;\nflat out vec2 power253;\n// Cross section of a feathered strip in the rotating studio. u is a\n// distance across the bank, v is along its length. Point and direction\n// are both in the studio frame. Use the same profile for the lens return.\nfloat strip253(vec3 q){\n  float u=dot(q,vec3(.726,.626,-.284))-.137;\n  float v=dot(q,vec3(-.624,.763,.089));\n  float reach=1.-.32*smoothstep(.81,1.51,abs(v));\n  float field=1.-smoothstep(.263,1.075,abs(u));\n  return .215+.785*field*reach;\n}\n\nvec3 studioDir253(vec3 p){\n  p.xz=p.xz*uYaw253.x+vec2(p.z,-p.x)*uYaw253.y;\n  p.yz=p.yz*.988318+vec2(p.z,-p.y)*.152404;\n  return p;\n}\nflat out vec4 line;\nflat out vec4 guide;\nflat out vec4 key253;\nflat out vec2 split253;\nout vec4 trace;\nvec2 screen(vec3 p){\n  vec4 b=uNow*vec4(p,1.);\n  return (b.xy/max(.001,b.w)*.5+.5)*uScreen;\n}\nvoid main(){\n  int e=gl_VertexID/6,axis=e>>2;\n  vec3 t=axis==0?vec3(1,0,0):axis==1?vec3(0,1,0):vec3(0,0,1);\n  vec3 a=t.yzx*((e&1)==0?-1.:1.),b=t.zxy*((e&2)==0?-1.:1.);\n  gl_Position=vec4(2.,2.,0.,1.);\n  bool showA=dot(a,eye.xyz)>1.,showB=dot(b,eye.xyz)>1.;\n  if(showA==showB||tag.z>.5)return;\n  const float face=.952,k=.9004040443,joint=(1.+k*face)/(1.+k);\n  vec3 f=showA?a:b,g=showA?b:a;\n  bool first=dot(f+k*g,eye.xyz)<=1.+k*face;\n  bool second=dot(k*f+g,eye.xyz)<=1.+k*face;\n  vec3 ridge=first?f+face*g:second?joint*(a+b):face*f+g;\n  float extent=!first&&second?1.+2.*(face-joint):face;\n  vec2 center=screen(vec3(0.));\n  vec2 start=screen(ridge-t*extent),end=screen(ridge+t*extent);\n  vec2 along=end-start;\n  float span=length(along);\n  if(span<.72)return;\n  along/=span;\n  vec2 n=vec2(-along.y,along.x);\n  if(dot(n,start-center)<0.)n=-n;\n  float radius=max(1.,dot(n,start-center));\n  float scale=clamp(.072*radius,3.9,22.);\n  vec2 dir=vec2(eye.w,tag.w);\n  float amp=length(dir);\n  if(amp<.014)return;\n  dir/=amp;\n  float den=dot(dir,n);\n  if(abs(den)<.24)return;\n  bool back=den<0.;\n  if(back){\n    float lateral=dot(dir,along);\n    amp*=.54*smoothstep(.25,.91,abs(lateral)+.49*amp);\n    dir=-dir;\n    den=-den;\n  }\n  if(amp<.014)return;\n  float centerX=dot(center-start,along)+radius*dot(dir,along)/den;\n  float lengthX=clamp(radius*.174/max(.56,den),8.,.38*span+8.);\n  if(centerX < -3.7*lengthX || centerX>span+3.7*lengthX)return;\n  // Project the second cut instead of translating a screen-space duplicate.\n  float tHit=clamp(2.*centerX/span-1.,-1.,1.)*extent;\n  vec2 surface=screen(ridge+t*tHit);\n  vec2 ref=screen((face-.005)*(a+b)+t*tHit);\n  vec2 shift=surface-ref;\n  float ratio=clamp(dot(shift,n)/scale,.16,.45);\n  float joint253=smoothstep(.49,.99,abs(tHit));\n  // Recover the eye basis from the off-axis projection. The helix uses\n  // equal scales on all three cube axes. Remove the lens shift from X.\n  vec3 Z=normalize(-vec3(uNow[0].w,uNow[1].w,uNow[2].w));\n  vec3 X=vec3(uNow[0].x,uNow[1].x,uNow[2].x);\n  X=normalize(X-Z*dot(X,Z));\n  vec3 Y=cross(Z,X);\n  mat3 basis=transpose(mat3(X,Y,Z));\n  vec3 point=ridge+t*tHit;\n  vec3 inc=normalize(point-eye.xyz);\n  vec3 offset=.235*basis*point+vec3(.138*(center/uScreen-.5),0.);\n  vec3 firstRay=basis*reflect(inc,normalize(f+k*g));\n  vec3 secondRay=basis*reflect(inc,normalize(k*f+g));\n  power253.x=strip253(studioDir253(firstRay+offset));\n  power253.y=strip253(studioDir253(secondRay+offset));\n  key253=vec4(centerX,1./lengthX,amp*(.91+.24*joint253),back?.21:.52+.46*joint253);\n  split253=vec2(clamp(-dot(shift,along)/lengthX-.32*dot(dir,along)/den,-.77,.77),ratio);\n  int i=gl_VertexID%6;\n  float x=(i==0||i==2||i==3)?max(-scale,centerX-3.7*lengthX):min(span+scale,centerX+3.7*lengthX);\n  float y=i==0||i==1||i==4?-.59:1.45;\n  vec2 base=start+along*x;\n  vec2 p=base+n*(y*scale);\n  trace=vec4(base,x,y);\n  line=vec4(along,span,scale);\n  guide=vec4(n,tag.x,clamp(radius*.010,1.23,2.8));\n  gl_Position=vec4(2.*p/uScreen-1.,.00001*aP.x,1.);\n}\n","#version 300 es\nprecision highp float;\nuniform highp sampler2D uFlow,uGlass;\nuniform float uGain;\nuniform vec2 uScreen;\nflat in vec4 line;\nflat in vec4 guide;\nflat in vec4 key253;\nflat in vec2 split253;\nflat in vec2 power253;\nin vec4 trace;\nout vec4 outColor;\nvoid main(){\n  float d=(trace.z-key253.x)*key253.y;\n  float end=min(trace.z,line.z-trace.z);\n  float dx=min(0.,end)/line.w;\n  float y=trace.w+.119;\n  float yy=y*y,xx=d*d;\n  // At the miter adjacent edges see the same source. Share the developed\n  // light after the shoulder so saturated returns cannot stack to white.\n  float joint=.49+.51*smoothstep(.40,1.27,end/line.w);\n  float fall=key253.z*uGain;\n  float e=d-split253.x;\n  float v=trace.w+split253.y;\n  // Narrow white image, lower-intensity return through the near bevel,\n  // one tangential streak and a faint lens response. No image slides over a face.\n  vec4 l=exp(-vec4(1.74*xx+16.5*yy,3.12*e*e+36.*v*v,\n                   .28*xx+45.*yy,1.17*xx+2.86*trace.w*trace.w)-6.*dx*dx);\n  if(fall*dot(l,vec4(1.42,.53,.30,.22))<.003)discard;\n  ivec2 size=textureSize(uFlow,0)-1;\n  float pad=min(guide.w+.51,.41*line.z);\n  vec2 q=trace.xy+line.xy*(clamp(trace.z,pad,line.z-pad)-trace.z);\n  vec2 tap=q-guide.xy*guide.w;\n  float id=texelFetch(uFlow,clamp(ivec2(tap-guide.xy*.54),ivec2(0),size),0).z;\n  if(abs(id-guide.z)>.0019)discard;\n  ivec2 fp=clamp(ivec2(gl_FragCoord.xy),ivec2(0),size);\n  float top=texelFetch(uFlow,fp,0).z;\n  if(top>.0019&&abs(top-guide.z)>.0019)discard;\n  vec3 glass=textureLod(uGlass,tap/uScreen,0.).rgb;\n  vec3 base=texelFetch(uGlass,fp,0).rgb;\n  float sampleY=dot(glass,vec3(.2126,.7152,.0722));\n  float polish=smoothstep(.22,.91,sampleY);\n  float through=key253.w;\n  float primary=(1.46*l.x+.32*l.z)*(.68+.51*polish);\n  float second=l.y*(.31+.51*through)*(.45+.68*polish);\n  // Dispersion at a joint is smaller than the width of the secondary image.\n  vec3 rgb=mix(vec3(.882,.953,1.),vec3(1.,.983,.944),.42+.41*l.x)*primary\n          +mix(vec3(.74,.91,1.),vec3(1.,.908,.727),through)*second\n          +vec3(.907,.958,1.)*(.22*l.w);\n  vec3 light=fall*rgb;\n  // One smooth shoulder per cut. Keep low-energy tails visible even\n  // when a full-strength reflection falls on the other side of the joint.\n  vec3 room=max(1.-base*uGain,vec3(.0001));\n  vec3 v1=min(light,.705*room);\n  vec3 knee=max(vec3(0.),v1-.345*room);\n  // Apply optical acceptance after compression. Otherwise two facets\n  // with very different angles can clip to the same brightness.\n  float gate=mix(power253.x,power253.y,second/max(.0001,primary+second+.22*l.w));\n  outColor=vec4((gate*joint)*(v1-1.388889*knee*knee/room),0.);\n}\n",'edge diffusion');let lens249=false;
 let linked=false,ready=false,active=false,width=0,height=0,index=0,stamp=0,seq=0,dx=0,dy=0,valid=false;
 let frame=-1,count=0,previous=new WeakMap(),list=[],surfaces=[],failure='',previousSize=0;
 const phase=[[.125,-.375],[-.125,.375],[.375,.125],[-.375,-.125],[-.125,-.375],[.125,.375],[-.375,.125],[.375,-.125]];
@@ -13510,6 +13531,7 @@ if(!lens249&&(!PAR||gl.getProgramParameter(spill249,PAR.COMPLETION_STATUS_KHR)))
 if(lens249&&!KM.reduced&&!PLY.on){
   gl.useProgram(spill249);gl.bindVertexArray(flowVA245);
   gl.uniform2f(spill249.u.uScreen,W,H);
+  gl.uniform2f(spill249.u.uYaw253,Math.cos(yaw253),Math.sin(yaw253));
   gl.uniform1i(spill249.u.uFlow,2);bindT(4,a.t);gl.uniform1i(spill249.u.uGlass,4);
   gl.uniform1f(spill249.u.uGain,flyFade()*(CON59.hf==null?1:CON59.hf));
   gl.drawArraysInstanced(gl.TRIANGLES,0,72,list.length);

@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
  const local=location.protocol==='file:';
  const params=new URLSearchParams(location.search);
  const direct=params.has('work233')||params.has('work230');
- const hashes={"m1":"bb9ff4159d342101980fc9a4e4d8a65591e5d2a1b7c1bfd0065583edd501f053","m2":"321d4904988617d168772aa8d5013ad04b5c7bcf7d3af470a37f96dd6cbc23d4","m3":"4f6956dc2c3c77fa75a07ed3442ae7863b0d1e2346e23a4b17800b82a5f347e4","m4":"1b6dd8186223048134448ac8bdcdf8cbbe8ce603ab718dce13ff9787afd4f517","m5":"e28bf3f6e84b3aeaf08b87fb3cff76b470d490018ea5978f61f37533cc876392","m6":"bb2a240000db95e19658dcc04035f455e8fdd316d947b99dd64457fc9ba8d25a","m7":"dc31060e7bb64596329eac053dabd2f330f2e8c2fd882626819af35a25f085b7","m8":"aa0fd1c58f05196684425bd92e1623399f8ac2ab55dd21e29b77ea0d2b965dc9","bank":"6664a6931d8b10d64ff4b389c37c21f28b08f08741ad9984e6a44e459f6e896a"},workBytes=3148297;
+ const hashes={"m1":"bb9ff4159d342101980fc9a4e4d8a65591e5d2a1b7c1bfd0065583edd501f053","m2":"321d4904988617d168772aa8d5013ad04b5c7bcf7d3af470a37f96dd6cbc23d4","m3":"4f6956dc2c3c77fa75a07ed3442ae7863b0d1e2346e23a4b17800b82a5f347e4","m4":"1b6dd8186223048134448ac8bdcdf8cbbe8ce603ab718dce13ff9787afd4f517","m5":"e28bf3f6e84b3aeaf08b87fb3cff76b470d490018ea5978f61f37533cc876392","m6":"bb2a240000db95e19658dcc04035f455e8fdd316d947b99dd64457fc9ba8d25a","m7":"dc31060e7bb64596329eac053dabd2f330f2e8c2fd882626819af35a25f085b7","m8":"aa0fd1c58f05196684425bd92e1623399f8ac2ab55dd21e29b77ea0d2b965dc9","bank":"6664a6931d8b10d64ff4b389c37c21f28b08f08741ad9984e6a44e459f6e896a"},workBytes=3149376;
  const mime='video/mp4; codecs="'+codec+'"';
  const M=window.ManagedMediaSource||window.MediaSource;
  const bin=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u};
@@ -128,7 +128,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
    let k=0;
    for(const r of performance.getEntriesByType('resource')){
      if(r.startTime>=requestTime&&r.transferSize>0&&
-        (r.name.endsWith('-work.js')||r.name.endsWith('/projects.bin')))k+=r.encodedBodySize;
+        (r.name.endsWith('-work.js?v=3')||r.name.endsWith('/projects.bin')))k+=r.encodedBodySize;
    }
    return Math.min(k,workBytes);
  }
@@ -412,7 +412,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
    stagger=!local&&!native&&!want&&!direct&&!failed&&!metrics.download&&reserve()<workBytes+85000;
    metrics.requestWork=performance.now();
    const script=workScript=document.createElement('script');
-   script.src=device+'-work.js';script.fetchPriority='high';
+   script.src=device+'-work.js?v=3';script.fetchPriority='high';
    script.onerror=()=>{loading=false;recover245('script')};
    script.onload=()=>{scriptDone=true;if(!window.__site230&&!window.install245)recover245('load')};
    document.head.append(script);
@@ -1380,14 +1380,29 @@ vec3 orient252(vec3 v){
   v.yz=v.yz*x.x+vec2(v.z,-v.y)*x.y;
   return v;
 }
+// Cross section of a feathered strip in the rotating studio. u is a
+// distance across the bank, v is along its length. Point and direction
+// are both in the studio frame. Use the same profile for the lens return.
+float strip253(vec3 q){
+  float u=dot(q,vec3(.726,.626,-.284))-.137;
+  float v=dot(q,vec3(-.624,.763,.089));
+  float reach=1.-.32*smoothstep(.81,1.51,abs(v));
+  float field=1.-smoothstep(.263,1.075,abs(u));
+  return .215+.785*field*reach;
+}
+
 // Limit only positive additional light in display space. 252's faint
 // returns are retained, the strongest travel halfway from base to lit.
 vec3 add253=vec3(0.);
-vec3 reduced253(vec3 lit,vec3 bare){
+float plane253=1.;
+float panel253(vec3 p,vec3 r){
+  return strip253(orient252(r+.235*(p+block245[29].xyz)));
+}
+vec3 reduced253(vec3 lit,vec3 bare,float acceptance){
   vec3 a=sqrt(max(bare,vec3(0.))),b=sqrt(max(lit,vec3(0.)));
   vec3 d=max(vec3(0.),b-a);
-  float k=.512*smoothstep(.068,.62,max(max(d.x,d.y),d.z));
-  vec3 c=b-k*d;
+  float k=.485*smoothstep(.068,.62,max(max(d.x,d.y),d.z));
+  vec3 c=b-(1.-(1.-k)*acceptance)*d;
   return c*c;
 }
 // Passive dark flags in front of the studio. Different projections for
@@ -1644,6 +1659,7 @@ vec3 body230(vec3 n,vec3 u,vec3 v,vec3 rd,vec3 d,float F,float lod,float side,fl
     add253=guard*plates/(1.+.42*plates+.42*body);
     body+=add253-.29*guard*body;
     add253*=.974+.051*scatter.g;
+    plane253=panel253(uR*vPl,r);
   }
 
   return body*(.974+.051*scatter.g);
@@ -1828,7 +1844,7 @@ float tw=1.+uLy.w*(.6*sin(uLy.z*(1.7+2.2*h1)+6.2831853*h2)+.4*sin(uLy.z*(4.1+3.*
   vec3 glass175=p371(1.-exp(-1.12*light-1.07*max(light-.25,vec3(0.))));
   if(!(uTitle224>.5)&&max(max(add253.x,add253.y),add253.z)>.012){
     vec3 bare=max(vec3(0.),light-add253*uG71.x*mix(.91,.76,fm));
-    glass175=reduced253(glass175,p371(1.-exp(-1.12*bare-1.07*max(bare-.25,vec3(0.)))));
+    glass175=reduced253(glass175,p371(1.-exp(-1.12*bare-1.07*max(bare-.25,vec3(0.)))),.23+.77*plane253);
   }
   if(uX139.w>0.)glass175+=face140(f,rd,n,rr,qm,fm,film);
   if(qFly>0.&&fm>0.)glass175=mix(glass175,p371(lin71(film71(f,qm/fh,dqm/fh))),fm*block245[1].w);
@@ -1929,7 +1945,11 @@ vec3 polished230(vec3 nl,vec3 rd,vec3 rw,float F,float key246,vec3 studio){
     float exposure=max(.08,uG71.x)*(1.+uG71.z)*(1.-ao);
     vec3 full=develop224((cut+gain)*exposure);
     if(max(gain.x,max(gain.y,gain.z))*exposure<.012)return full;
-    return reduced253(full,develop224(cut*exposure));
+    vec3 cw=vec3(.2126,.7152,.0722);
+    float outer=dot(cw,first+rim);
+    float inner=dot(cw,inside+second);
+    float factor=mix(panel253(uR*vPl,rw),panel253(uR*(outOK?end:p),uR*(outOK?hitRay:axis)),inner/max(.0001,outer+inner));
+    return reduced253(full,develop224(cut*exposure),.14+.86*factor);
   }
 
   return develop224(cut*max(.08,uG71.x)*(1.+uG71.z)*(1.-ao));
