@@ -3,7 +3,7 @@
 <head>
 <link rel="icon" href="data:,"><meta name="robots" content="noindex">
 <meta charset="utf-8">
-<!-- GLIMMER2 CODEX 250 | mobile | CODEX 193 > 196 > 198 > 199 > 200 > 201 > 202 > 203 > 204 > 205 > 206 > 207 -->
+<!-- GLIMMER2 CODEX 250 | shimmer | mobile | CODEX 193 > 196 > 198 > 199 > 200 > 201 > 202 > 203 > 204 > 205 > 206 > 207 -->
 <script>/* 158, the phone's page (181: films now inside; the addresses below stay as the phone-page switch). A desktop is sent to the full page */
 // Mobile build. All clips arrive in this document, wall first and reel last.
 window.__mlClips=true;
@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
  const local=location.protocol==='file:';
  const params=new URLSearchParams(location.search);
  const direct=params.has('work233')||params.has('work230');
- const hashes={"m1":"bb9ff4159d342101980fc9a4e4d8a65591e5d2a1b7c1bfd0065583edd501f053","m2":"321d4904988617d168772aa8d5013ad04b5c7bcf7d3af470a37f96dd6cbc23d4","m3":"4f6956dc2c3c77fa75a07ed3442ae7863b0d1e2346e23a4b17800b82a5f347e4","m4":"1b6dd8186223048134448ac8bdcdf8cbbe8ce603ab718dce13ff9787afd4f517","m5":"e28bf3f6e84b3aeaf08b87fb3cff76b470d490018ea5978f61f37533cc876392","m6":"bb2a240000db95e19658dcc04035f455e8fdd316d947b99dd64457fc9ba8d25a","m7":"dc31060e7bb64596329eac053dabd2f330f2e8c2fd882626819af35a25f085b7","m8":"aa0fd1c58f05196684425bd92e1623399f8ac2ab55dd21e29b77ea0d2b965dc9","bank":"6664a6931d8b10d64ff4b389c37c21f28b08f08741ad9984e6a44e459f6e896a"},workBytes=3147734;
+ const hashes={"m1":"bb9ff4159d342101980fc9a4e4d8a65591e5d2a1b7c1bfd0065583edd501f053","m2":"321d4904988617d168772aa8d5013ad04b5c7bcf7d3af470a37f96dd6cbc23d4","m3":"4f6956dc2c3c77fa75a07ed3442ae7863b0d1e2346e23a4b17800b82a5f347e4","m4":"1b6dd8186223048134448ac8bdcdf8cbbe8ce603ab718dce13ff9787afd4f517","m5":"e28bf3f6e84b3aeaf08b87fb3cff76b470d490018ea5978f61f37533cc876392","m6":"bb2a240000db95e19658dcc04035f455e8fdd316d947b99dd64457fc9ba8d25a","m7":"dc31060e7bb64596329eac053dabd2f330f2e8c2fd882626819af35a25f085b7","m8":"aa0fd1c58f05196684425bd92e1623399f8ac2ab55dd21e29b77ea0d2b965dc9","bank":"6664a6931d8b10d64ff4b389c37c21f28b08f08741ad9984e6a44e459f6e896a"},workBytes=3148068;
  const mime='video/mp4; codecs="'+codec+'"';
  const M=window.ManagedMediaSource||window.MediaSource;
  const bin=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u};
@@ -128,7 +128,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
    let k=0;
    for(const r of performance.getEntriesByType('resource')){
      if(r.startTime>=requestTime&&r.transferSize>0&&
-        (r.name.endsWith('-work.js')||r.name.endsWith('/projects.bin')))k+=r.encodedBodySize;
+        (r.name.endsWith('-work.js?v=2')||r.name.endsWith('/projects.bin')))k+=r.encodedBodySize;
    }
    return Math.min(k,workBytes);
  }
@@ -412,7 +412,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
    stagger=!local&&!native&&!want&&!direct&&!failed&&!metrics.download&&reserve()<workBytes+85000;
    metrics.requestWork=performance.now();
    const script=workScript=document.createElement('script');
-   script.src=device+'-work.js';script.fetchPriority='high';
+   script.src=device+'-work.js?v=2';script.fetchPriority='high';
    script.onerror=()=>{loading=false;recover245('script')};
    script.onload=()=>{scriptDone=true;if(!window.__site230&&!window.install245)recover245('load')};
    document.head.append(script);
@@ -1515,22 +1515,25 @@ vec3 facet230(vec3 p,vec3 n,vec3 r,float foot){
 vec2 back233(vec3 n,vec3 u,vec3 v,vec3 d){
   return vF.zw+vec2(dot(d,u),dot(d,v))*(2./max(.05,-dot(n,d)));
 }
-// The source is a direction about the projected center of a cube. It
-// can round any of its twelve cuts without picking a new face on a spin.
+// Follow the projected cut. The broad body stays in register with the
+// camera spill. A narrower image rolls through it as incidence changes.
 vec2 profile249(vec3 p){
   vec3 e=uR*block245[0].xyz;
   vec3 a=uR*p;
   vec2 q=a.xy-e.xy*(a.z/max(.25,e.z));
   vec2 h=q*inversesqrt(max(.0001,dot(q,q)));
   vec4 axis=block245[27];
-  vec2 d=max(vec2(0.),1.-vec2(dot(axis.xy,h),dot(axis.zw,h)));
+  vec2 proj=vec2(dot(axis.xy,h),dot(axis.zw,h));
+  vec2 d=max(vec2(0.),1.-proj);
   vec2 g=block245[28].xy;
-  vec2 k=1./(1.+65.*d);
-  vec2 s=1./(1.+15.*d);
-  return vec2(dot(g,k*k),dot(g,s*s));
+  vec2 band=1./(1.+33.*d);
+  vec2 crossRay=vec2(dot(axis.xy,vec2(-h.y,h.x)),dot(axis.zw,vec2(-h.y,h.x)));
+  float skew=.083*block245[28].w;
+  vec2 pin=1./(1.+264.*max(vec2(0.),d+skew*(crossRay+.5*skew*proj)));
+  return vec2(dot(g,band*band),dot(g,pin*pin));
 }
-// A nearby pair of white cards. Use the entry and refracted exit together
-// to bend the reflected lower lip, and a dark flag to separate the panes.
+// The upper blade of a curved card crosses the outer surface. The
+// refracted view shifts the flag and the second lip deeper into the side.
 vec3 window249(vec3 p,vec3 ray,vec3 world,float px,float grain,float side){
   vec4 shift=block245[29];
   vec3 a=uR*mix(p,vPl,.29);
@@ -1539,35 +1542,36 @@ vec3 window249(vec3 p,vec3 ray,vec3 world,float px,float grain,float side){
   float y=a.y+yaw*a.x-.36*a.z+.83*ray.y+1.12*shift.y+.113*world.y;
   float fx=abs(x+.097*y+.22);
   float fy=y+.11*x*x+.08*shift.w*x-.26;
-  float soft=.023+.91*px;
-  float divider=mix(.42,1.,smoothstep(.028-soft,.028+soft,fx));
-  float halves=divider*(1.-smoothstep(1.00-soft,1.02+soft,fx));
-  float lower=smoothstep(.045-soft,.045+soft,fy);
-  float upper=1.-smoothstep(1.26,1.64,fy);
-  float pane=halves*lower*upper;
-  float sheet=(.115+.53*smoothstep(.02,.97,fy))*(.83+.17*grain)
-              *(1.-.76*smoothstep(.18,1.05,abs(x-.17)));
-  float secondary=1.-smoothstep(-.72-soft,-.68+soft,y-.22*x);
-  float wash=secondary*smoothstep(.62,1.62,.21*x-y)*(.58+.38*side);
-  float rim=1./(1.+780.*(fy-.033)*(fy-.033));
-  float falloff=1.-smoothstep(.62,1.72,abs(x+.21));
-  return vec3(.923,.974,1.)*shift.z*(pane*sheet+.14*wash*falloff+.048*halves*rim);
+  float soft=.014+.91*px;
+  float divider=mix(.32,1.,smoothstep(.027-soft,.027+soft,fx));
+  float halves=divider*(1.-smoothstep(1.09-soft,1.12+soft,fx));
+  float pane=halves*smoothstep(.045-soft,.045+soft,fy)*(1.-smoothstep(1.04,1.59,fy));
+  float sheet=(.103+.422*smoothstep(.02,.94,fy))*(.85+.15*grain)
+               *(1.-.47*smoothstep(.33,1.15,abs(x-.17)));
+  float wash=(1.-smoothstep(-.77-soft,-.72+soft,y-.22*x))
+            *smoothstep(.63,1.56,.21*x-y)*(.57+.37*side);
+  float falloff=1.-smoothstep(.64,1.73,abs(x+.21));
+  float lip=fy-.033;
+  float edge=.022+.78*px;
+  float rim=.022*edge/(edge*edge+lip*lip);
+  return vec3(.929,.975,1.)*shift.z*(pane*sheet+.12*wash*falloff+.196*halves*rim);
 }
-// The two white edge images sit on the real angular cuts. The tighter of
-// the two lobes stays bright as its footprint drops below a display pixel.
+// Hold a narrow ridge on the physical bevel and let the glancing image
+// slide across its width. Compress only this added light in linear space.
 vec3 rim249(vec3 p,vec3 nl,vec2 beam,float px,float polish,float key){
   vec3 an=abs(nl),mask=step(vec3(.32),an);
   vec3 light=sign(p)*block245[0].xyz;
   float facing=dot(mask,smoothstep(vec3(-.32),vec3(2.25),light));
   float silhouette=1.-smoothstep(.19,1.02,abs(facing-1.));
   float edge=max(min(abs(p.x),abs(p.y)),min(max(abs(p.x),abs(p.y)),abs(p.z)));
-  float shoulder=.010+.43*px;
-  float d=(edge-.968)/shoulder;
+  float shoulder=.006+.36*px;
+  float d=(edge-(.968+.006*block245[28].w))/shoulder;
   float blade=1./(1.+d*d);
-  float corner=smoothstep(.78,.964,min(abs(p.x),min(abs(p.y),abs(p.z))));
-  float view=(.35+.81*silhouette+.31*corner)*(.80+.29*polish+.16*key);
-  float streak=(2.04+2.66*blade)*beam.x+.53*beam.y;
-  return mix(vec3(.86,.951,1.),vec3(1.,.985,.948),beam.x/(.15+beam.x))*(streak*view);
+  float corner=smoothstep(.824,.971,min(abs(p.x),min(abs(p.y),abs(p.z))));
+  float view=(.37+.84*silhouette+.084*corner)*(.83+.28*polish+.14*key);
+  float streak=(1.01+1.41*blade)*beam.x+(.44+2.59*blade)*beam.y;
+  float hot=streak*view;
+  return mix(vec3(.856,.948,1.),vec3(1.,.978,.927),beam.y/(.22+beam.y))*(hot/(1.+.145*hot));
 }
 vec3 body230(vec3 n,vec3 u,vec3 v,vec3 rd,vec3 d,float F,float lod,float side,float area,vec2 apertureHit,float plate246){
   vec3 world=mid230(),pos=world+uR*vPl, r=uR*reflect(rd,n);
@@ -1637,13 +1641,11 @@ vec3 body230(vec3 n,vec3 u,vec3 v,vec3 rd,vec3 d,float F,float lod,float side,fl
     body+=trans*flank*(lip*.51+fine*.29)*joint*(.39+.71*density)*(focus+glint);
   }
   body+=cool224*(.00045+.003*density+.0008*scatter.r)*flank;
-  // The same broad reflection and offset filament as the turning title.
-  // Its incidence follows the exit of the refracted ray in the side glass.
+  // Side reflection. The image plane remains fully masked throughout the turn.
   vec2 travel=apertureHit-vF.zw;
-  float rail=dot(vF.zw,travel/max(.001,length(travel)))+.26;
+  vec2 tangent=travel/max(.001,length(travel));
+  float rail=dot(vF.zw,tangent)+.26;
   float railWidth=clamp(fwidth(rail),.008,.18);
-  // At full grazing the renderer has changed from a primary film plane
-  // to the reflection of an adjacent one. This is exposed glass too.
   float returnSide=smoothstep(.68,1.,side);
   float lipDistance=max(0.,uCp.w-peak224(vF.zw));
   float lipPixel=clamp(fwidth(lipDistance),.002,.27);
@@ -1652,25 +1654,27 @@ vec3 body230(vec3 n,vec3 u,vec3 v,vec3 rd,vec3 d,float F,float lod,float side,fl
     float incidence=abs(dot(rd,n));
     float roll=dot(rd,n)+.34;
     float shine=side*smoothstep(.075,.26,incidence)*(1.-smoothstep(.40,.64,incidence));
-    float trail=dot(vF.zw,vec2(travel.y,-travel.x))/max(.001,length(travel));
-    float slit=rail+.48*roll+.79*block245[29].w+.103*trail+.038*trail*trail;
-    float bank=1.-smoothstep(.21,1.24,abs(trail+.59*block245[29].x+.085*dot(world.xy,vec2(.74,.39))));
-    vec3 twin=1.40*strip224(slit,.211,.031,railWidth)
-         +vec3(1.,.788,.57)*strip224(slit-.172,.018,-.009,railWidth)*.48;
-    vec3 glazing=window249(p,r,world,width,scatter.g,side)*(.44+.12*wall+.31*side);
+    float trail=dot(vF.zw,vec2(tangent.y,-tangent.x));
+    float slit=rail+.48*roll+.83*block245[29].w+.103*trail+.038*trail*trail;
+    float bank=1.-smoothstep(.31,1.29,abs(trail+.59*block245[29].x+.085*dot(world.xy,vec2(.74,.39))));
+    float tilt=block245[28].w;
+    vec3 twin=1.24*strip224(slit,.152,.023,railWidth)
+           +vec3(1.,.867,.693)*strip224(slit-.153-.026*tilt,.019,-.005,railWidth)*(.53-.16*tilt);
+    vec3 glazing=window249(p,r,world,width,scatter.g,side)*(.46+.12*wall+.31*side);
     if(uG71c.w<2.5){
       vec3 studio=room224(uR*vPl+vec3(.7*block245[29].xy,0.)+.13*world,r,lod+.32);
-      glazing+=studio*(.057+.37*F+.12*side);
+      glazing+=studio*(.053+.34*F+.109*side);
     }
-    // A sharp leading edge and the softer, displaced line on the inside.
+    // Two images of the moving source at distinct depths. Thin the front
+    // return, conserve the pixel integral and leave the interior transparent.
     vec2 nearBeam=profile249(vPl),farBeam=profile249(p);
-    float frontLip=1.-smoothstep(.0,.073+.80*lipPixel,lipDistance);
-    float innerLip=1.-smoothstep(.0,.021+.68*width,abs(zEdge-.018));
-    float pin=innerLip*(.53*farBeam.x+.17*farBeam.y);
-    float edgeFlash=frontLip*((.87+3.4*returnSide)*nearBeam.x+.23*nearBeam.y);
-    vec3 light=trans*(glazing+pin*vec3(.95,.99,1.))+shine*twin*(.095+.91*bank)
-            +vec3(.95,.986,1.)*edgeFlash;
-    body+=guard*exposure245()*light/(1.+.69*body);
+    float frontLip=1.-smoothstep(.0,.048+.79*lipPixel,lipDistance);
+    float innerLip=1.-smoothstep(.0,.017+.67*width,abs(zEdge-.018));
+    float pin=innerLip*(.46*farBeam.x+.39*farBeam.y);
+    float edgeFlash=frontLip*((.78+1.93*returnSide)*nearBeam.x+(.67+2.12*returnSide)*nearBeam.y);
+    vec3 light=trans*(glazing+pin*vec3(.89,.963,1.))+shine*twin*(.08+.92*bank)
+            +vec3(.994,.989,.969)*edgeFlash;
+    body+=guard*exposure245()*light/(1.+.75*body+.11*light);
   }
   return body*(.974+.051*scatter.g);
 }
@@ -1933,8 +1937,8 @@ vec3 polished230(vec3 nl,vec3 rd,vec3 rw,float F,float key246,vec3 studio){
   if(block245[28].z>0.){
     vec2 beam=profile249(vPl);
     vec3 hot=rim249(vPl,nl,beam,px,power,smoothstep(.012,.18,key246));
-    vec3 card=(.075+.45*F)*studio*(.5+.55*micro.g);
-    cut+=exposure245()*(hot+card)/(1.+.48*cut);
+    vec3 card=(.064+.38*F)*studio*(.5+.51*micro.g);
+    cut+=exposure245()*(hot+card/(1.+.21*card))/(1.+.60*cut);
   }
   return develop224(cut*max(.08,uG71.x)*(1.+uG71.z)*(1.-ao));
 }

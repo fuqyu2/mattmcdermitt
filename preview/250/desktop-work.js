@@ -7372,8 +7372,8 @@ const rig245=(()=>{
    return accent247*field[3]*(1-s((v*v+w*w-.04)/1.5));
  }
 
- // One light travels around the silhouette, a dimmer return follows in glass.
- // Source positions use the existing studio clock. Neither depends on film time.
+ // Work reflections share the existing clock. Each cube has its own azimuth,
+ // approach angle and speed. The short glint follows the moving reflection.
  let waterTime=0;
  function edge249(buf,c){
    buf[114]=0;
@@ -7387,23 +7387,26 @@ const rig245=(()=>{
    const n=Math.imul(i+157,0x9e3779b9)>>>0,k=Math.imul(n^(n>>>16),0x45d9f3b)>>>0;
    const a=(k&65535)/65536,b=(k>>>16)/65536,h=(n>>>16)/65536;
    const band=tau*(i%C75.S)/C75.S,level=tau*Math.floor(i/C75.S)/C74.n;
-   const s0=t*(.66+.18*b)+level*.86+band+.37*Math.sin(t*.55+tau*h);
+   const s0=t*(.95+.29*b)+level*.86+band+.37*Math.sin(t*.72+tau*h);
    const swing=Math.sin(s0);
-   const drift=Math.sin(.61*t+tau*a+level*.45);
-   const phase=tau*b+(k&256?-1:1)*(t*(.71+.39*a)+.195*swing+.112*drift);
+   const drift=Math.sin(.94*t+tau*a+level*.45);
+   const phase=tau*b+(k&256?-1:1)*(t*(1.23+.55*a)+.215*swing+.134*drift);
    const other=phase+2.52+.48*drift;
-   const roll=.5+.5*Math.sin(.97*t+tau*a+.36*swing+level);
+   const roll=.5+.5*Math.sin(1.31*t+tau*a+.47*swing+level);
    const focus=focus247(c);
-   const strength=(.052+1.05*s((roll-.20)/.69))*(.91+.36*focus);
-   const weak=.085+.35*s((.49+.48*Math.sin(1.12*t+tau*h)-.22)/.77);
+   // The image of the narrow source drifts across the longer return as
+   // incidence changes. The same beating changes the spill on the silhouette.
+   const glint=Math.sin(6.*phase+tau*h+1.12*drift);
+   const rake=Math.sin(10.*phase+tau*a+.81*swing+.44*glint);
+   const strength=(.14+.95*s((roll-.13)/.78))*(.93+.26*focus)*(1.+.24*glint+.15*rake);
+   const weak=(.08+.34*s((.49+.48*Math.sin(1.6*t+tau*h)-.22)/.77))*(1.-.26*glint);
    buf[108]=Math.cos(phase);buf[109]=Math.sin(phase);
    buf[110]=Math.cos(other);buf[111]=Math.sin(other);
-   buf[112]=strength;buf[113]=weak;buf[114]=1;buf[115]=h;
-   // Paired studio cards move together across the helix, with parallax.
-   const lamp=t*tau/8;
+   buf[112]=strength;buf[113]=weak;buf[114]=1;buf[115]=.63*glint-.37*rake;
+   const lamp=t*tau/5.66;
    buf[116]=.59*Math.sin(2*lamp-.95)+.16*Math.sin(5*lamp-.48)+.43*swing+.35*(b-.5);
    buf[117]=.59*Math.sin(3*lamp+.15)+.17*Math.sin(7*lamp+2.6)+.34*drift;
-   buf[118]=.78+.35*roll+.32*focus;buf[119]=.34*swing+.15*drift;
+   buf[118]=(.76+.36*roll+.27*focus)*(1.+.115*glint);buf[119]=.34*swing+.15*drift;
    c.beamX249=buf[108]*strength;c.beamY249=buf[109]*strength;
  }
  const rnd=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};
@@ -10217,22 +10220,25 @@ vec3 facet230(vec3 p,vec3 n,vec3 r,float foot){
 vec2 back233(vec3 n,vec3 u,vec3 v,vec3 d){
   return vF.zw+vec2(dot(d,u),dot(d,v))*(2./max(.05,-dot(n,d)));
 }
-// The source is a direction about the projected center of a cube. It
-// can round any of its twelve cuts without picking a new face on a spin.
+// Follow the projected cut. The broad body stays in register with the
+// camera spill. A narrower image rolls through it as incidence changes.
 vec2 profile249(vec3 p){
   vec3 e=uR*block245[0].xyz;
   vec3 a=uR*p;
   vec2 q=a.xy-e.xy*(a.z/max(.25,e.z));
   vec2 h=q*inversesqrt(max(.0001,dot(q,q)));
   vec4 axis=block245[27];
-  vec2 d=max(vec2(0.),1.-vec2(dot(axis.xy,h),dot(axis.zw,h)));
+  vec2 proj=vec2(dot(axis.xy,h),dot(axis.zw,h));
+  vec2 d=max(vec2(0.),1.-proj);
   vec2 g=block245[28].xy;
-  vec2 k=1./(1.+65.*d);
-  vec2 s=1./(1.+15.*d);
-  return vec2(dot(g,k*k),dot(g,s*s));
+  vec2 band=1./(1.+33.*d);
+  vec2 crossRay=vec2(dot(axis.xy,vec2(-h.y,h.x)),dot(axis.zw,vec2(-h.y,h.x)));
+  float skew=.083*block245[28].w;
+  vec2 pin=1./(1.+264.*max(vec2(0.),d+skew*(crossRay+.5*skew*proj)));
+  return vec2(dot(g,band*band),dot(g,pin*pin));
 }
-// A nearby pair of white cards. Use the entry and refracted exit together
-// to bend the reflected lower lip, and a dark flag to separate the panes.
+// The upper blade of a curved card crosses the outer surface. The
+// refracted view shifts the flag and the second lip deeper into the side.
 vec3 window249(vec3 p,vec3 ray,vec3 world,float px,float grain,float side){
   vec4 shift=block245[29];
   vec3 a=uR*mix(p,vPl,.29);
@@ -10241,35 +10247,36 @@ vec3 window249(vec3 p,vec3 ray,vec3 world,float px,float grain,float side){
   float y=a.y+yaw*a.x-.36*a.z+.83*ray.y+1.12*shift.y+.113*world.y;
   float fx=abs(x+.097*y+.22);
   float fy=y+.11*x*x+.08*shift.w*x-.26;
-  float soft=.023+.91*px;
-  float divider=mix(.42,1.,smoothstep(.028-soft,.028+soft,fx));
-  float halves=divider*(1.-smoothstep(1.00-soft,1.02+soft,fx));
-  float lower=smoothstep(.045-soft,.045+soft,fy);
-  float upper=1.-smoothstep(1.26,1.64,fy);
-  float pane=halves*lower*upper;
-  float sheet=(.115+.53*smoothstep(.02,.97,fy))*(.83+.17*grain)
-              *(1.-.76*smoothstep(.18,1.05,abs(x-.17)));
-  float secondary=1.-smoothstep(-.72-soft,-.68+soft,y-.22*x);
-  float wash=secondary*smoothstep(.62,1.62,.21*x-y)*(.58+.38*side);
-  float rim=1./(1.+780.*(fy-.033)*(fy-.033));
-  float falloff=1.-smoothstep(.62,1.72,abs(x+.21));
-  return vec3(.923,.974,1.)*shift.z*(pane*sheet+.14*wash*falloff+.048*halves*rim);
+  float soft=.014+.91*px;
+  float divider=mix(.32,1.,smoothstep(.027-soft,.027+soft,fx));
+  float halves=divider*(1.-smoothstep(1.09-soft,1.12+soft,fx));
+  float pane=halves*smoothstep(.045-soft,.045+soft,fy)*(1.-smoothstep(1.04,1.59,fy));
+  float sheet=(.103+.422*smoothstep(.02,.94,fy))*(.85+.15*grain)
+               *(1.-.47*smoothstep(.33,1.15,abs(x-.17)));
+  float wash=(1.-smoothstep(-.77-soft,-.72+soft,y-.22*x))
+            *smoothstep(.63,1.56,.21*x-y)*(.57+.37*side);
+  float falloff=1.-smoothstep(.64,1.73,abs(x+.21));
+  float lip=fy-.033;
+  float edge=.022+.78*px;
+  float rim=.022*edge/(edge*edge+lip*lip);
+  return vec3(.929,.975,1.)*shift.z*(pane*sheet+.12*wash*falloff+.196*halves*rim);
 }
-// The two white edge images sit on the real angular cuts. The tighter of
-// the two lobes stays bright as its footprint drops below a display pixel.
+// Hold a narrow ridge on the physical bevel and let the glancing image
+// slide across its width. Compress only this added light in linear space.
 vec3 rim249(vec3 p,vec3 nl,vec2 beam,float px,float polish,float key){
   vec3 an=abs(nl),mask=step(vec3(.32),an);
   vec3 light=sign(p)*block245[0].xyz;
   float facing=dot(mask,smoothstep(vec3(-.32),vec3(2.25),light));
   float silhouette=1.-smoothstep(.19,1.02,abs(facing-1.));
   float edge=max(min(abs(p.x),abs(p.y)),min(max(abs(p.x),abs(p.y)),abs(p.z)));
-  float shoulder=.010+.43*px;
-  float d=(edge-.968)/shoulder;
+  float shoulder=.006+.36*px;
+  float d=(edge-(.968+.006*block245[28].w))/shoulder;
   float blade=1./(1.+d*d);
-  float corner=smoothstep(.78,.964,min(abs(p.x),min(abs(p.y),abs(p.z))));
-  float view=(.35+.81*silhouette+.31*corner)*(.80+.29*polish+.16*key);
-  float streak=(2.04+2.66*blade)*beam.x+.53*beam.y;
-  return mix(vec3(.86,.951,1.),vec3(1.,.985,.948),beam.x/(.15+beam.x))*(streak*view);
+  float corner=smoothstep(.824,.971,min(abs(p.x),min(abs(p.y),abs(p.z))));
+  float view=(.37+.84*silhouette+.084*corner)*(.83+.28*polish+.14*key);
+  float streak=(1.01+1.41*blade)*beam.x+(.44+2.59*blade)*beam.y;
+  float hot=streak*view;
+  return mix(vec3(.856,.948,1.),vec3(1.,.978,.927),beam.y/(.22+beam.y))*(hot/(1.+.145*hot));
 }
 vec3 body230(vec3 n,vec3 u,vec3 v,vec3 rd,vec3 d,float F,float lod,float side,float area,vec2 apertureHit,float plate246){
   vec3 world=mid230(),pos=world+uR*vPl, r=uR*reflect(rd,n);
@@ -10339,13 +10346,11 @@ vec3 body230(vec3 n,vec3 u,vec3 v,vec3 rd,vec3 d,float F,float lod,float side,fl
     body+=trans*flank*(lip*.51+fine*.29)*joint*(.39+.71*density)*(focus+glint);
   }
   body+=cool224*(.00045+.003*density+.0008*scatter.r)*flank;
-  // The same broad reflection and offset filament as the turning title.
-  // Its incidence follows the exit of the refracted ray in the side glass.
+  // Side reflection. The image plane remains fully masked throughout the turn.
   vec2 travel=apertureHit-vF.zw;
-  float rail=dot(vF.zw,travel/max(.001,length(travel)))+.26;
+  vec2 tangent=travel/max(.001,length(travel));
+  float rail=dot(vF.zw,tangent)+.26;
   float railWidth=clamp(fwidth(rail),.008,.18);
-  // At full grazing the renderer has changed from a primary film plane
-  // to the reflection of an adjacent one. This is exposed glass too.
   float returnSide=smoothstep(.68,1.,side);
   float lipDistance=max(0.,uCp.w-peak224(vF.zw));
   float lipPixel=clamp(fwidth(lipDistance),.002,.27);
@@ -10354,25 +10359,27 @@ vec3 body230(vec3 n,vec3 u,vec3 v,vec3 rd,vec3 d,float F,float lod,float side,fl
     float incidence=abs(dot(rd,n));
     float roll=dot(rd,n)+.34;
     float shine=side*smoothstep(.075,.26,incidence)*(1.-smoothstep(.40,.64,incidence));
-    float trail=dot(vF.zw,vec2(travel.y,-travel.x))/max(.001,length(travel));
-    float slit=rail+.48*roll+.79*block245[29].w+.103*trail+.038*trail*trail;
-    float bank=1.-smoothstep(.21,1.24,abs(trail+.59*block245[29].x+.085*dot(world.xy,vec2(.74,.39))));
-    vec3 twin=1.40*strip224(slit,.211,.031,railWidth)
-         +vec3(1.,.788,.57)*strip224(slit-.172,.018,-.009,railWidth)*.48;
-    vec3 glazing=window249(p,r,world,width,scatter.g,side)*(.44+.12*wall+.31*side);
+    float trail=dot(vF.zw,vec2(tangent.y,-tangent.x));
+    float slit=rail+.48*roll+.83*block245[29].w+.103*trail+.038*trail*trail;
+    float bank=1.-smoothstep(.31,1.29,abs(trail+.59*block245[29].x+.085*dot(world.xy,vec2(.74,.39))));
+    float tilt=block245[28].w;
+    vec3 twin=1.24*strip224(slit,.152,.023,railWidth)
+           +vec3(1.,.867,.693)*strip224(slit-.153-.026*tilt,.019,-.005,railWidth)*(.53-.16*tilt);
+    vec3 glazing=window249(p,r,world,width,scatter.g,side)*(.46+.12*wall+.31*side);
     if(uG71c.w<2.5){
       vec3 studio=room224(uR*vPl+vec3(.7*block245[29].xy,0.)+.13*world,r,lod+.32);
-      glazing+=studio*(.057+.37*F+.12*side);
+      glazing+=studio*(.053+.34*F+.109*side);
     }
-    // A sharp leading edge and the softer, displaced line on the inside.
+    // Two images of the moving source at distinct depths. Thin the front
+    // return, conserve the pixel integral and leave the interior transparent.
     vec2 nearBeam=profile249(vPl),farBeam=profile249(p);
-    float frontLip=1.-smoothstep(.0,.073+.80*lipPixel,lipDistance);
-    float innerLip=1.-smoothstep(.0,.021+.68*width,abs(zEdge-.018));
-    float pin=innerLip*(.53*farBeam.x+.17*farBeam.y);
-    float edgeFlash=frontLip*((.87+3.4*returnSide)*nearBeam.x+.23*nearBeam.y);
-    vec3 light=trans*(glazing+pin*vec3(.95,.99,1.))+shine*twin*(.095+.91*bank)
-            +vec3(.95,.986,1.)*edgeFlash;
-    body+=guard*exposure245()*light/(1.+.69*body);
+    float frontLip=1.-smoothstep(.0,.048+.79*lipPixel,lipDistance);
+    float innerLip=1.-smoothstep(.0,.017+.67*width,abs(zEdge-.018));
+    float pin=innerLip*(.46*farBeam.x+.39*farBeam.y);
+    float edgeFlash=frontLip*((.78+1.93*returnSide)*nearBeam.x+(.67+2.12*returnSide)*nearBeam.y);
+    vec3 light=trans*(glazing+pin*vec3(.89,.963,1.))+shine*twin*(.08+.92*bank)
+            +vec3(.994,.989,.969)*edgeFlash;
+    body+=guard*exposure245()*light/(1.+.75*body+.11*light);
   }
   return body*(.974+.051*scatter.g);
 }
@@ -10636,8 +10643,8 @@ vec3 polished230(vec3 nl,vec3 rd,vec3 rw,float F,float key246,vec3 studio){
   if(block245[28].z>0.){
     vec2 beam=profile249(vPl);
     vec3 hot=rim249(vPl,nl,beam,px,power,smoothstep(.012,.18,key246));
-    vec3 card=(.075+.45*F)*studio*(.5+.55*micro.g);
-    cut+=exposure245()*(hot+card)/(1.+.48*cut);
+    vec3 card=(.064+.38*F)*studio*(.5+.51*micro.g);
+    cut+=exposure245()*(hot+card/(1.+.21*card))/(1.+.60*cut);
   }
   return develop224(cut*max(.08,uG71.x)*(1.+uG71.z)*(1.-ao));
 }
@@ -13424,7 +13431,7 @@ function flowBatch245(items){
 }
 
 const mp=mkProg(vs,fs,'cut motion'),rp=mkProg(VS_POST,frag,'cut reconstruction');
-const spill249=mkProg("#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aP;\nlayout(location=3) in mat4 uNow;\nlayout(location=11) in vec4 eye;\nlayout(location=12) in vec4 tag;\nuniform vec2 uScreen;\nflat out vec4 lamp;\nflat out vec2 cut;\nout vec4 trace;\nout vec2 lip;\nvec2 screen(vec3 p){\n  vec4 b=uNow*vec4(p,1.);\n  return (b.xy/max(.001,b.w)*.5+.5)*uScreen;\n}\nvoid main(){\n  // Twelve possible edge pairs. Only the exposed silhouette receives spill.\n  int e=gl_VertexID/6,axis=e>>2;\n  vec3 t=axis==0?vec3(1,0,0):axis==1?vec3(0,1,0):vec3(0,0,1);\n  vec3 a=t.yzx*((e&1)==0?-1.:1.),b=t.zxy*((e&2)==0?-1.:1.);\n  vec2 source=vec2(eye.w,tag.w);\n  float power=length(source);\n  gl_Position=vec4(2.,2.,0.,1.);\n  bool showA=dot(a,eye.xyz)>1.,showB=dot(b,eye.xyz)>1.;\n  if(showA==showB||power<.045||tag.z>.5)return;\n  // Use the same two ground planes as spinMesh. The contour changes\n  // from a face lip to the joint and back as each plane turns out of view.\n  const float face=.952,k=.9004040443,joint=(1.+k*face)/(1.+k);\n  vec3 f=showA?a:b,g=showA?b:a;\n  vec3 ridge=dot(f+k*g,eye.xyz)<=1.+k*face?f+face*g:\n             dot(k*f+g,eye.xyz)<=1.+k*face?joint*(a+b):face*f+g;\n  vec2 center=screen(vec3(0.));\n  vec2 start=screen(ridge-t*.964),end=screen(ridge+t*.964);\n  vec2 along=end-start;\n  float span=length(along);\n  if(span<.5)return;\n  along/=span;\n  vec2 n=vec2(-along.y,along.x);\n  if(dot(n,start-center)<0.)n=-n;\n  float radius=max(1.,dot(n,start-center));\n  float scale=clamp(.071*radius,2.5,26.);\n  vec2 dir=source/power;\n  if(dot(dir,n)<-.03)return;\n  int i=gl_VertexID%6;\n  float x=(i==0||i==2||i==3)?-2.7*scale:span+2.7*scale;\n  float y=i==0||i==1||i==4?-1.6:3.2;\n  vec2 base=start+along*x;\n  vec2 p=base+n*(y*scale);\n  trace=vec4(base-center,x/scale,y);\n  lamp=vec4(dir,power,tag.x);\n  float pad=min(1.6*scale,.49*span);\n  lip=start+along*clamp(x,pad,span-pad)-n*scale;\n  cut=vec2(span/scale,smoothstep(0.,.20,dot(n,dir)));\n  gl_Position=vec4(2.*p/uScreen-1.,.00001*aP.x,1.);\n}\n","#version 300 es\nprecision highp float;\nuniform highp sampler2D uFlow;\nuniform float uGain;\nflat in vec4 lamp;\nflat in vec2 cut;\nin vec4 trace;\nin vec2 lip;\nout vec4 outColor;\nvoid main(){\n  vec2 h=trace.xy*inversesqrt(max(1.,dot(trace.xy,trace.xy)));\n  float d=max(0.,1.-dot(lamp.xy,h));\n  float k=1./(1.+65.*d),s=1./(1.+15.*d);\n  float dx=max(0.,max(-trace.z,trace.z-cut.x));\n  float r2=trace.w*trace.w+dx*dx;\n  vec2 lobe=exp(-vec2(5.3,.69)*r2);\n  float energy=lamp.z*cut.y*uGain*(.93*k*k*lobe.x+.31*s*s*lobe.y);\n  if(energy<.0016)discard;\n  ivec2 at=clamp(ivec2(lip),ivec2(0),textureSize(uFlow,0)-1);\n  float id=texelFetch(uFlow,at,0).z;\n  if(abs(id-lamp.w)>.0019)discard;\n  outColor=vec4(mix(vec3(.77,.883,1.),vec3(1.,.992,.957),k)*energy,0.);\n}\n",'edge diffusion');let lens249=false;
+const spill249=mkProg("#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aP;\nlayout(location=3) in mat4 uNow;\nlayout(location=11) in vec4 eye;\nlayout(location=12) in vec4 tag;\nuniform vec2 uScreen;\nflat out vec4 lamp;\nflat out vec2 cut;\nout vec4 trace;\nout vec2 lip;\nvec2 screen(vec3 p){\n  vec4 b=uNow*vec4(p,1.);\n  return (b.xy/max(.001,b.w)*.5+.5)*uScreen;\n}\nvoid main(){\n  // Twelve possible edge pairs. Only the exposed silhouette receives spill.\n  int e=gl_VertexID/6,axis=e>>2;\n  vec3 t=axis==0?vec3(1,0,0):axis==1?vec3(0,1,0):vec3(0,0,1);\n  vec3 a=t.yzx*((e&1)==0?-1.:1.),b=t.zxy*((e&2)==0?-1.:1.);\n  vec2 source=vec2(eye.w,tag.w);\n  float power=length(source);\n  gl_Position=vec4(2.,2.,0.,1.);\n  bool showA=dot(a,eye.xyz)>1.,showB=dot(b,eye.xyz)>1.;\n  if(showA==showB||power<.045||tag.z>.5)return;\n  // Use the same two ground planes as spinMesh. The contour changes\n  // from a face lip to the joint and back as each plane turns out of view.\n  const float face=.952,k=.9004040443,joint=(1.+k*face)/(1.+k);\n  vec3 f=showA?a:b,g=showA?b:a;\n  vec3 ridge=dot(f+k*g,eye.xyz)<=1.+k*face?f+face*g:\n             dot(k*f+g,eye.xyz)<=1.+k*face?joint*(a+b):face*f+g;\n  vec2 center=screen(vec3(0.));\n  vec2 start=screen(ridge-t*.964),end=screen(ridge+t*.964);\n  vec2 along=end-start;\n  float span=length(along);\n  if(span<.5)return;\n  along/=span;\n  vec2 n=vec2(-along.y,along.x);\n  if(dot(n,start-center)<0.)n=-n;\n  float radius=max(1.,dot(n,start-center));\n  float scale=clamp(.048*radius,2.45,18.);\n  vec2 dir=source/power;\n  if(dot(dir,n)<-.03)return;\n  int i=gl_VertexID%6;\n  float x=(i==0||i==2||i==3)?-1.45*scale:span+1.45*scale;\n  float y=i==0||i==1||i==4?-.99:2.08;\n  vec2 base=start+along*x;\n  vec2 p=base+n*(y*scale);\n  trace=vec4(base-center,x/scale,y);\n  lamp=vec4(dir,power,tag.x);\n  float pad=min(1.6*scale,.49*span);\n  lip=start+along*clamp(x,pad,span-pad)-n*scale;\n  cut=vec2(span/scale,smoothstep(0.,.20,dot(n,dir)));\n  gl_Position=vec4(2.*p/uScreen-1.,.00001*aP.x,1.);\n}\n","#version 300 es\nprecision highp float;\nuniform highp sampler2D uFlow;\nuniform float uGain;\nflat in vec4 lamp;\nflat in vec2 cut;\nin vec4 trace;\nin vec2 lip;\nout vec4 outColor;\nvoid main(){\n  vec2 h=trace.xy*inversesqrt(max(1.,dot(trace.xy,trace.xy)));\n  float d=max(0.,1.-dot(lamp.xy,h));\n  float k=1./(1.+33.*d),s=1./(1.+11.*d);\n  // A long tangential line, with little energy projected off the glass.\n  // Share the intensity where two projected contours meet.\n  float along=min(trace.z,cut.x-trace.z);\n  float endWeight=.50+.50*smoothstep(0.,1.72,along);\n  float dx=min(0.,along);\n  float r2=trace.w*trace.w+2.5*dx*dx;\n  vec2 lobe=exp(-vec2(9.4,.8)*r2);\n  float energy=lamp.z*cut.y*uGain*endWeight*(1.07*k*k*lobe.x+.174*s*s*lobe.y);\n  energy=energy/(1.+.26*energy);\n  if(energy<.0016)discard;\n  ivec2 at=clamp(ivec2(lip),ivec2(0),textureSize(uFlow,0)-1);\n  float id=texelFetch(uFlow,at,0).z;\n  if(abs(id-lamp.w)>.0019)discard;\n  outColor=vec4(mix(vec3(.80,.903,1.),vec3(1.,.992,.963),k)*energy,0.);\n}\n",'edge diffusion');let lens249=false;
 let linked=false,ready=false,active=false,width=0,height=0,index=0,stamp=0,seq=0,dx=0,dy=0,valid=false;
 let frame=-1,count=0,previous=new WeakMap(),list=[],surfaces=[],failure='',previousSize=0;
 const phase=[[.125,-.375],[-.125,.375],[.375,.125],[-.375,-.125],[-.125,-.375],[.125,.375],[-.375,.125],[.375,-.125]];
