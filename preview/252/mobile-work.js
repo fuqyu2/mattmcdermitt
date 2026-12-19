@@ -7371,7 +7371,7 @@ const rig245=(()=>{
    return s((d+rise)/rise)*s(1-d/fall);
  }
  // The title and the glass are drawn by separately specialized programs.
- // Copy the title's actual light trajectory once per frame into the existing
+ // The same reflected environment takes a continuous turn in the existing
  // Work uniform block. No CPU-side animation loop or extra draws.
  const rig251=new Float32Array(12);
  let frame252=-Infinity,unit252=1;
@@ -7382,15 +7382,12 @@ const rig245=(()=>{
    if(!on){buf[108]=buf[109]=0;return}
    if(stamp!==frame252){
      frame252=stamp;
-     const f241=(performance.now()%8000)/8000,t241=2*Math.PI*f241,amp241=KM.reduced?0:1;
-     rig251[0]=amp241*(.65*Math.sin(2*t241-.95)+.23*Math.sin(5*t241-.48));
-     rig251[1]=amp241*(.75*Math.sin(3*t241+.15)+.21*Math.sin(7*t241+2.6));
      const span=WLL.on&&WLL.pp>0?WLL.pp/C132.pitch:
                 Math.min(C74.a*W,H/(C74.n*C74.hgap-1.1));
      unit252=2/Math.max(.0001,span*g.f);
-     // Rigid rotation of the whole light stage about its two pivots.
-     // The title's offsets drive both. Keep all clocks off the cubes.
-     const yaw=.37*rig251[0]-.135*rig251[1],pitch=.29*rig251[1]+.09*rig251[0];
+     // One constant-speed rotation in the existing studio. Its Y axis is
+     // fixed. A static camera tilt reveals the top fronts of the softboxes.
+     const yaw=performance.now()*(2*Math.PI/14400),pitch=.153;
      rig251[2]=Math.cos(yaw);rig251[3]=Math.sin(yaw);
      rig251[4]=Math.cos(pitch);rig251[5]=Math.sin(pitch);
    }
@@ -13358,11 +13355,21 @@ function flowBatch245(items){
    }
  }else gl.bindBuffer(gl.ARRAY_BUFFER,flowBuf245);
  if(items.length*40>flowData245.length)flowData245=new Float32Array(items.length*40);
+ const seconds252=performance.now()*.001;
  let at=0;
  for(const o of items){
    flowData245.set(o.a,at);flowData245.set(o.can?o.b:o.a,at+16);
    flowData245.set(o.eye,at+32);
    flowData245[at+36]=o.id/255;flowData245[at+37]=o.can?1:0;flowData245[at+38]=o.title?1:0;
+   // Reserved lanes of the existing motion buffer. One uninterrupted
+   // direction around each silhouette. The vertex shader intersects it
+   // with each projected ridge and clips to the visible section.
+   const i=o.id,phi=i*2.39996323,rate=1.21+.21*Math.cos(1.97*i);
+   const aim=phi+rate*seconds252;
+   const gate=.5+.5*Math.sin(1.83*seconds252+2.39*phi);
+   const level=o.title?0:.32+.91*gate;
+   flowData245[at+35]=Math.cos(aim)*level;
+   flowData245[at+39]=Math.sin(aim)*level;
    at+=40;
  }
  gl.bufferData(gl.ARRAY_BUFFER,flowData245,gl.STREAM_DRAW,0,at);
@@ -13370,7 +13377,7 @@ function flowBatch245(items){
 }
 
 const mp=mkProg(vs,fs,'cut motion'),rp=mkProg(VS_POST,frag,'cut reconstruction');
-const spill249=mkProg("#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aP;\nlayout(location=3) in mat4 uNow;\nlayout(location=11) in vec3 eye;\nlayout(location=12) in vec3 tag;\nuniform vec2 uScreen;\nflat out vec4 line;\nflat out vec4 guide;\nout vec4 trace;\nvec2 screen(vec3 p){\n  vec4 b=uNow*vec4(p,1.);\n  return (b.xy/max(.001,b.w)*.5+.5)*uScreen;\n}\nvoid main(){\n  int e=gl_VertexID/6,axis=e>>2;\n  vec3 t=axis==0?vec3(1,0,0):axis==1?vec3(0,1,0):vec3(0,0,1);\n  vec3 a=t.yzx*((e&1)==0?-1.:1.),b=t.zxy*((e&2)==0?-1.:1.);\n  gl_Position=vec4(2.,2.,0.,1.);\n  bool showA=dot(a,eye)>1.,showB=dot(b,eye)>1.;\n  if(showA==showB||tag.z>.5)return;\n  const float face=.952,k=.9004040443,joint=(1.+k*face)/(1.+k);\n  vec3 f=showA?a:b,g=showA?b:a;\n  bool first=dot(f+k*g,eye)<=1.+k*face;\n  bool second=dot(k*f+g,eye)<=1.+k*face;\n  vec3 ridge=first?f+face*g:second?joint*(a+b):face*f+g;\n  float extent=!first&&second?1.+2.*(face-joint):face;\n  vec2 center=screen(vec3(0.));\n  vec2 start=screen(ridge-t*extent),end=screen(ridge+t*extent);\n  vec2 along=end-start;\n  float span=length(along);\n  if(span<.72)return;\n  along/=span;\n  vec2 n=vec2(-along.y,along.x);\n  if(dot(n,start-center)<0.)n=-n;\n  float radius=max(1.,dot(n,start-center));\n  float scale=clamp(.043*radius,2.24,14.);\n  int i=gl_VertexID%6;\n  float x=(i==0||i==2||i==3)?-scale:span+scale;\n  float y=i==0||i==1||i==4?-.61:1.72;\n  vec2 base=start+along*x;\n  vec2 p=base+n*(y*scale);\n  trace=vec4(base,x,y);\n  line=vec4(along,span,scale);\n  guide=vec4(n,tag.x,clamp(radius*.010,1.23,2.8));\n  gl_Position=vec4(2.*p/uScreen-1.,.00001*aP.x,1.);\n}\n","#version 300 es\nprecision highp float;\nuniform highp sampler2D uFlow,uGlass;\nuniform float uGain;\nuniform vec2 uScreen;\nflat in vec4 line;\nflat in vec4 guide;\nin vec4 trace;\nout vec4 outColor;\nvoid main(){\n  // Sample just inside the actual reconstructed ridge. No independent lamp.\n  float end=min(trace.z,line.z-trace.z);\n  float dx=min(0.,end)/line.w;\n  float r2=trace.w*trace.w+1.66*dx*dx;\n  vec2 lobe=exp(-vec2(12.5,2.54)*r2);\n  float reach=dot(lobe,vec2(.79,.21))*(.48+.52*smoothstep(0.,1.58*line.w,end));\n  if(reach<.018)discard;\n  float pad=min(guide.w+.43,.44*line.z);\n  vec2 q=trace.xy+line.xy*(clamp(trace.z,pad,line.z-pad)-trace.z);\n  vec2 tap=q-guide.xy*guide.w;\n  ivec2 at=clamp(ivec2(tap-guide.xy*.47),ivec2(0),textureSize(uFlow,0)-1);\n  float id=texelFetch(uFlow,at,0).z;\n  if(abs(id-guide.z)>.0019)discard;\n  vec3 a=textureLod(uGlass,tap/uScreen,0.).rgb;\n  vec2 stepUV=line.xy*min(.49*line.w,max(0.,end-.42));\n  vec3 b=textureLod(uGlass,(tap-stepUV)/uScreen,0.).rgb;\n  vec3 c=textureLod(uGlass,(tap+stepUV)/uScreen,0.).rgb;\n  vec3 radiance=a*.5+.25*(b+c);\n  float y=dot(radiance,vec3(.21,.72,.07));\n  float response=smoothstep(.64,.982,y);\n  outColor=vec4(radiance*(.81*uGain*reach*response*response),0.);\n}\n",'edge diffusion');let lens249=false;
+const spill249=mkProg("#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aP;\nlayout(location=3) in mat4 uNow;\nlayout(location=11) in vec4 eye;\nlayout(location=12) in vec4 tag;\nuniform vec2 uScreen;\nflat out vec4 line;\nflat out vec4 guide;\nflat out vec3 key252;\nout vec4 trace;\nvec2 screen(vec3 p){\n  vec4 b=uNow*vec4(p,1.);\n  return (b.xy/max(.001,b.w)*.5+.5)*uScreen;\n}\nvoid main(){\n  int e=gl_VertexID/6,axis=e>>2;\n  vec3 t=axis==0?vec3(1,0,0):axis==1?vec3(0,1,0):vec3(0,0,1);\n  vec3 a=t.yzx*((e&1)==0?-1.:1.),b=t.zxy*((e&2)==0?-1.:1.);\n  gl_Position=vec4(2.,2.,0.,1.);\n  bool showA=dot(a,eye.xyz)>1.,showB=dot(b,eye.xyz)>1.;\n  if(showA==showB||tag.z>.5)return;\n  const float face=.952,k=.9004040443,joint=(1.+k*face)/(1.+k);\n  vec3 f=showA?a:b,g=showA?b:a;\n  bool first=dot(f+k*g,eye.xyz)<=1.+k*face;\n  bool second=dot(k*f+g,eye.xyz)<=1.+k*face;\n  vec3 ridge=first?f+face*g:second?joint*(a+b):face*f+g;\n  float extent=!first&&second?1.+2.*(face-joint):face;\n  vec2 center=screen(vec3(0.));\n  vec2 start=screen(ridge-t*extent),end=screen(ridge+t*extent);\n  vec2 along=end-start;\n  float span=length(along);\n  if(span<.72)return;\n  along/=span;\n  vec2 n=vec2(-along.y,along.x);\n  if(dot(n,start-center)<0.)n=-n;\n  float radius=max(1.,dot(n,start-center));\n  float scale=clamp(.072*radius,3.9,22.);\n  vec2 dir=vec2(eye.w,tag.w);\n  float amp=length(dir);\n  if(amp<.014)return;\n  dir/=amp;\n  float den=dot(dir,n);\n  if(den<.24)return;\n  float centerX=dot(center-start,along)+radius*dot(dir,along)/den;\n  float lengthX=clamp(radius*.187/max(.56,den),8.,.38*span+8.);\n  if(centerX < -3.7*lengthX || centerX>span+3.7*lengthX)return;\n  key252=vec3(centerX,1./lengthX,amp);\n  int i=gl_VertexID%6;\n  float x=(i==0||i==2||i==3)?max(-scale,centerX-3.7*lengthX):min(span+scale,centerX+3.7*lengthX);\n  float y=i==0||i==1||i==4?-.59:1.45;\n  vec2 base=start+along*x;\n  vec2 p=base+n*(y*scale);\n  trace=vec4(base,x,y);\n  line=vec4(along,span,scale);\n  guide=vec4(n,tag.x,clamp(radius*.010,1.23,2.8));\n  gl_Position=vec4(2.*p/uScreen-1.,.00001*aP.x,1.);\n}\n","#version 300 es\nprecision highp float;\nuniform highp sampler2D uFlow,uGlass;\nuniform float uGain;\nuniform vec2 uScreen;\nflat in vec4 line;\nflat in vec4 guide;\nflat in vec3 key252;\nin vec4 trace;\nout vec4 outColor;\nvoid main(){\n  float d=(trace.z-key252.x)*key252.y;\n  float end=min(trace.z,line.z-trace.z);\n  float dx=min(0.,end)/line.w;\n  float y=trace.w+.137;\n  float core=exp(-1.14*d*d-12.4*y*y-5.6*dx*dx);\n  float streak=exp(-.28*d*d-38.*y*y-8.*dx*dx);\n  float veil=exp(-1.53*d*d-2.25*trace.w*trace.w-3.7*dx*dx);\n  float e=(.61+.39*smoothstep(0.,line.w,end))*key252.z*uGain;\n  float light=e*(1.32*core+.43*streak+.342*veil);\n  if(light<.002)discard;\n  float pad=min(guide.w+.51,.41*line.z);\n  vec2 q=trace.xy+line.xy*(clamp(trace.z,pad,line.z-pad)-trace.z);\n  vec2 tap=q-guide.xy*guide.w;\n  ivec2 size=textureSize(uFlow,0)-1;\n  float id=texelFetch(uFlow,clamp(ivec2(tap-guide.xy*.54),ivec2(0),size),0).z;\n  if(abs(id-guide.z)>.0019)discard;\n  float top=texelFetch(uFlow,clamp(ivec2(gl_FragCoord.xy),ivec2(0),size),0).z;\n  if(top>.0019&&abs(top-guide.z)>.0019)discard;\n  vec3 glass=textureLod(uGlass,tap/uScreen,0.).rgb;\n  vec3 hue=mix(vec3(.84,.944,1.),vec3(1.,.986,.942),.58*core+.34*glass.r);\n  outColor=vec4(hue*light*(.82+.31*glass.g),0.);\n}\n",'edge diffusion');let lens249=false;
 let linked=false,ready=false,active=false,width=0,height=0,index=0,stamp=0,seq=0,dx=0,dy=0,valid=false;
 let frame=-1,count=0,previous=new WeakMap(),list=[],surfaces=[],failure='',previousSize=0;
 const phase=[[.125,-.375],[-.125,.375],[.375,.125],[-.375,-.125],[-.125,-.375],[.125,.375],[-.375,.125],[.375,-.125]];
@@ -13455,7 +13462,11 @@ bindT(2,flow.t);set242uniform1i(u.uFlow,2);
 bindT(3,older.t);set242uniform1i(u.uEarlier,3);drawTri();
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);
 gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-// Small strips behind opaque glass. No intermediate target or screen blur.
+gl.useProgram(pSpinC);gl.bindVertexArray(SPIN.cvao);bindT(4,a.t);
+gl.uniform1i(pSpinC.u.uT,4);gl.uniform4f(pSpinC.u.uRect,-1,-1,1,1);
+gl.uniform4f(pSpinC.u.uOff,0,0,flyFade()*(CON59.hf==null?1:CON59.hf),0);
+gl.uniform1f(pSpinC.u.uK,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+// Project-only camera highlights on the resolved silhouette. No intermediate target or screen blur.
 if(!lens249&&(!PAR||gl.getProgramParameter(spill249,PAR.COMPLETION_STATUS_KHR)))lens249=finishProg(spill249);
 if(lens249&&!KM.reduced&&!PLY.on){
   gl.useProgram(spill249);gl.bindVertexArray(flowVA245);
@@ -13464,10 +13475,6 @@ if(lens249&&!KM.reduced&&!PLY.on){
   gl.uniform1f(spill249.u.uGain,flyFade()*(CON59.hf==null?1:CON59.hf));
   gl.drawArraysInstanced(gl.TRIANGLES,0,72,list.length);
 }
-gl.useProgram(pSpinC);gl.bindVertexArray(SPIN.cvao);bindT(4,a.t);
-gl.uniform1i(pSpinC.u.uT,4);gl.uniform4f(pSpinC.u.uRect,-1,-1,1,1);
-gl.uniform4f(pSpinC.u.uOff,0,0,flyFade()*(CON59.hf==null?1:CON59.hf),0);
-gl.uniform1f(pSpinC.u.uK,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 gl.bindVertexArray(null);
 previousSize=M68.w;count++;valid=true;active=false;dx=dy=0;return true;
 }
