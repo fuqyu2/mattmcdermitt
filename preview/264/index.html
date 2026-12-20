@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><meta name="robots" content="noindex"><title>Matt McDermitt — Director</title><style>body{background:black;color:white}a{color:inherit}</style></head><body>
+<script>
+const query=new URLSearchParams(location.search),view=query.get('view');
+const phone=Math.min(screen.width,screen.height)<700&&(navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches);
+const page=(view==='mobile'||view==='desktop')?view:(phone?'mobile':'desktop');
+query.delete('view');
+location.replace(page+'.html'+(query.toString()?'?'+query:'')+location.hash)
+</script>
+<noscript><a href="mobile.html">Mobile</a> <a href="desktop.html">Desktop</a></noscript></body></html>
