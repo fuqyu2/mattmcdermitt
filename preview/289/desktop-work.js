@@ -2900,7 +2900,9 @@ const iw=CW,ih=CH,full=pop.full,cw=28,ch=28,
 css=getComputedStyle(document.documentElement),safe=k=>parseFloat(css.getPropertyValue('--'+k+'288'))||0,
 sx=Math.max(safe('left'),safe('right')),sy=Math.max(safe('top'),safe('bottom')),
 aw=iw-2*sx,ah=ih-2*sy,
-side=Math.max(1,Math.min(aw*(COARSE?.96:.92)-cw,ah*.92-ch,Math.max(aw,ah)-114)),
+rail289=ah<645&&aw>ah+80,
+outer289=Math.min(aw*(COARSE?.935:.955),ah*.938,rail289?aw-116:ah-112),
+side=Math.max(1,outer289*flat224-cw),
 w=side,h=side,x=(iw-w)/2,y=(ih-h)/2;
 const ar=Number(WORKS[pop.k]?.aspect)||16/9;
 popVid.style.setProperty('--iy289',Math.max(0,50-50/ar)+'%');
@@ -2908,10 +2910,10 @@ popVid.style.setProperty('--ix289',Math.max(0,50-50*ar)+'%');
 Object.assign(popWin.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});pop.rect={x,y,w,h};
 pop.face={x:x-cw/2,y:y-ch/2,w:w+cw,h:h+ch};
 pop.band=full?{y:0,h:ih}:{y:y-14,h:h+28};
-const rows=!full&&y-sy>=49,rails=!rows&&!full,cx=iw/2,
-top=rows?Math.max(sy+24,y-41):rails?y+22:sy+27,
+const rows=!full&&!rail289,rails=!rows&&!full,cx=iw/2,
+top=rows?Math.max(sy+25,(ih-outer289)/2-32):rails?y+22:sy+27,
 foot=rows?ih-top:full?top:y+h-22,
-L=rows?x+18:rails?Math.max(sx+24,x-44):sx+26,R=iw-L,
+L=rows?x+18:rails?Math.max(sx+24,(iw-outer289)/2-35):sx+26,R=iw-L,
 sp=Math.min(114,Math.max(74,(full?aw-126:w-46)/2.6)),
 put=(id,px,py)=>{const e=$(id);e.style.left=px+'px';e.style.top=py+'px'};
 put('pbFull',L,top);put('pbClose',R,top);
