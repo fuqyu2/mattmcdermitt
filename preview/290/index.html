@@ -2358,7 +2358,7 @@ function init(){
 table=decode();
 canvas=document.createElement('canvas');canvas.width=canvas.height=S;
 canvas.setAttribute('aria-hidden','true');canvas.id='caustic290';
-canvas.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:2;transform-origin:0 0;contain:strict';
+canvas.style.cssText='position:absolute;left:0;top:0;width:'+S+'px;height:'+S+'px;pointer-events:none;z-index:2;transform-origin:0 0;contain:strict';
 ctx=canvas.getContext('2d',{alpha:true});
 brush=document.createElement('canvas');brush.width=W;brush.height=H;
 ink=brush.getContext('2d',{alpha:true});img=ink.createImageData(W,H);
@@ -2380,8 +2380,9 @@ if(lim<=-.069)return;
 const vertical=j&1,leading=(j===3||j===0);
 const angle=(vertical?key:fill)*(leading?1:-1);
 const thickness=sat(Math.max(0,lim)*5);
-const amount=fade*(.72+.28*quality)*(.22+.64*thickness+(vertical?.24:.025)+
-.19*angle+(leading?.27:0)+intro*(j===3?.31:j===0?.19:0));
+const amount=fade*(.72+.28*quality)*(.22+.64*thickness+(vertical?.29:.025)+
+.21*angle+(leading?.31:0)+intro*(j===3?.4:j===0?.19:0))*
+(1+hit*(leading?.56:.12)-intro*(j===1?.62:j===2?.32:0));
 if(amount<.025)return;
 const entry=-.073,reach=Math.max(.023,lim-entry);
 const data=img.data;
@@ -2399,14 +2400,14 @@ const red=pts[f]+w*(pts[f+3]-pts[f]),green=pts[f+1]+w*(pts[f+4]-pts[f+1]),blue=p
 const level=.24*red+.61*green+.15*blue;
 const rear=.27*pts[g]+.56*pts[g+1]+.17*pts[g+2];
 const shadow=soft((level-.04)*3.4);
-const dye=sat(.21+.45*thickness+.28*intro+.13*hit);
-const R=140+107*red-61*dye,G=183+72*green+24*dye,B=166+88*blue+16*dye;
+const dye=sat(.22+.44*thickness+.33*intro+.39*hit+.13*leading);
+const R=112+143*red-92*dye,G=171+84*green+54*dye,B=150+105*blue+15*dye;
 const cut=bell((z-.053-.015*fill)*12),light=bell((t-stripe)*3.3);
 const bend=.506+curve*(1.-d*d)+tilt*d+.032*angle*d*d*d;
 const fan=.184+.082*thickness+.059*light-.055*cut;
 const travel=amount*fall*soft(wide*24)*(.38+.42*level+.20*shadow);
 const safe=soft((wide-.004)/Math.max(.004,shake));
-const energy=travel*safe*(1+.18*hit);
+const energy=travel*safe*(1+.21*hit+.55*cut+.24*light);
 for(let v=0,k=u*4;v<H;v++,k+=W*4){
 const a=(v+.5)/H,p=a*reach/wide;
 if(p>1||!energy){data[k+3]=0;continue}
@@ -2416,11 +2417,11 @@ const ray=bell((q+.085-.050*d)/(.061+.027*light));
 const echo=bell((p-.813+.075*d*d-.032*key)*10);
 const spark=ray*(.16+.30*cut+.08*light);
 const power=energy*(volume+spark+(.13+.22*rear)*echo);
-const white=sat(.08+.62*cut*ray+.12*light*ray);
+const white=sat(.04+.87*cut*ray+.24*light*ray);
 data[k]=R+(255-R)*white;
 data[k+1]=G+(255-G)*white;
 data[k+2]=B+(255-B)*white;
-data[k+3]=Math.round(255*Math.min(.68,power*soft(p*6)*soft((1-p)*8)));
+data[k+3]=Math.round(255*Math.min(.77,power*soft(p*6)*soft((1-p)*8)));
 }
 }
 ink.putImageData(img,0,0);
@@ -2433,15 +2434,32 @@ const len=Math.hypot(dx,dy);
 if(len<32||len>840||x<400)return;
 const j=i<2?1:3,p=40+j*12+(i%2)*6;
 const r=pts[p],g=pts[p+1],b=pts[p+2];
-const strength=gain*sat((.25*r+.56*g+.19*b)*1.8)*(.76+.22*rig);
+const strength=gain*sat((.25*r+.56*g+.19*b)*1.8)*(.84+.16*rig);
 if(strength<.04)return;
-const color='rgba('+Math.round(110+r*113)+','+Math.round(204+51*g)+','+Math.round(171+b*81)+',';
+const color='rgba('+Math.round(68+r*113)+','+Math.round(201+54*g)+','+Math.round(160+b*81)+',';
+const side=i<2?2:6,to=(side+2)%8;
+const gap=t=>{
+const h=sat((y+dy*t-pts[side+1])/(pts[to+1]-pts[side+1]));
+return (x+dx*t-pts[side]-h*(pts[to]-pts[side]))/dy;
+};
+const depth=Math.min(.67,gap(.05),gap(.95));
+if(depth<.016)return;
+const ratio=soft((depth-.016)*13);
+const end=.9*depth,fold=.25+.06*rig;
+const l=i%2?1:0;
 ctx.save();ctx.transform(dx,dy,dy,-dx,x,y);
-ctx.beginPath();ctx.moveTo(.018,.011);ctx.lineTo(.984,.011);
-ctx.lineTo(.92,.144);ctx.quadraticCurveTo(.38,.092,.046,.146);ctx.closePath();ctx.clip();
-const band=ctx.createLinearGradient(0,.011,.009*rig,.137);
-for(const [u,a] of [[0,0],[.16,.5],[.25,.84],[.39,.48],[.78,.18],[1,0]])band.addColorStop(u,color+a*strength+')');
-ctx.fillStyle=band;ctx.fillRect(0,0,1,.16);
+ctx.beginPath();ctx.moveTo(.015,0);ctx.lineTo(.985,0);
+ctx.lineTo(.97,-end);ctx.lineTo(.03,-end);ctx.closePath();ctx.clip();
+const band=ctx.createLinearGradient(0,0,.051*rig*end,-end);
+for(const [u,a] of [[0,0],[.065,.22],[fold-.09,.59],[fold,1],[fold+.055,.71],[.51,.24],[.72,.32],[1,0]])band.addColorStop(u,color+a*strength*ratio+')');
+ctx.fillStyle=band;ctx.fillRect(0,-end,1,end);
+ctx.translate(l,-fold*end);ctx.scale(l?-1:1,end);
+const core=ctx.createRadialGradient(.06,0,0,.06,0,.76);
+core.addColorStop(0,'rgba(238,255,243,'+strength*ratio+')');
+core.addColorStop(.4,color+.75*strength*ratio+')');core.addColorStop(1,color+'0)');
+ctx.fillStyle=core;ctx.beginPath();ctx.moveTo(.016,-.18);
+ctx.quadraticCurveTo(.28,.08,.87,.012);ctx.quadraticCurveTo(.46,-.1,.025,.17);
+ctx.fill();
 ctx.restore();
 }
 function paint(time){
@@ -2449,6 +2467,7 @@ const n=time<7.5?time*60:450+((time-7.5)%8)*60;
 const raw=n<60?n/3:n<180?20+(n-60)/2:80+(n-180)/3;
 const k=Math.min(329,Math.floor(raw)),t=raw-k,a=table[k],b=table[k+1];
 for(let i=0;i<88;i++)pts[i]=a[i]+t*(b[i]-a[i]);
+for(let i=8;i<24;i+=4)if(!a[i]||!b[i])pts[i]=0;
 const x=.25*(pts[0]+pts[2]+pts[4]+pts[6]),y=.25*(pts[1]+pts[3]+pts[5]+pts[7]);
 const span=Math.max(Math.hypot(pts[2]-pts[0],pts[3]-pts[1]),Math.hypot(pts[6]-pts[0],pts[7]-pts[1]));
 const half=span*1.16,size=2*half,scale=S/size;
@@ -2465,10 +2484,10 @@ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,S,S);
 ctx.setTransform(scale,0,0,scale,(half-x)*scale,(half-y)*scale);
 ctx.globalCompositeOperation='lighter';
 if(quality>.65&&n>42){
-const gain=fade*soft((n-42)/50)*(.22+.13*hit);
+const gain=fade*soft((n-80)/51)*(.37+.25*hit);
 for(let i=0;i<4;i++)returnLight(i,gain,key);
 }
-for(let i=0;i<4;i++)pane(i,key,fill,hit,ignite,fade,motion*4);
+for(let i=0;i<4;i++)pane(i,key,fill,hit,ignite,fade,motion*(quality<.65?9:6));
 }
 const idle=()=>quiet.matches||blocked()||video.paused||video.ended;
 function stop(){
@@ -2484,11 +2503,11 @@ const f=Math.round(stamp*60);
 if(f!==prev&&(f<prevPaint||f-prevPaint>=(quality<.65?3:2)||prevPaint<0)){
 const a=performance.now();
 try{if(!canvas)init();paint(stamp)}
-catch(e){if(canvas)canvas.hidden=true;return}
+catch(e){if(canvas)canvas.hidden=true;stamp=null;return}
 const ms=performance.now()-a;
-if(prevPaint>=0)cost=.9*cost+.1*ms;
+if(prevPaint>=0)cost=.9*cost+.1*Math.min(ms,12);
 if(cost>2.3)quality=.58;
-if(cost>4.8){canvas.hidden=true;return}
+if(cost>4.8){canvas.hidden=true;stamp=null;return}
 prevPaint=f;
 }
 prev=f;ticket=video.requestVideoFrameCallback(step);
