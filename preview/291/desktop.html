@@ -2524,13 +2524,15 @@ return out;
 };
 }
 
-const D291=168,optic291=[],off291=query.has('plain291');
+const D291=136,optic291=[],off291=query.has('plain291');
 let face291,g291,wd291=0,ht291=0,scale291=1,bad291=false;
-function field291(fold){
+let build291,warm291=0;
+function* field291(kind){
+const fold=kind===1;
 const N=D291,c=document.createElement('canvas');
 c.width=c.height=N;
 const gc=c.getContext('2d'),im=gc.createImageData(N,N),px=im.data;
-const count=544;
+const count=480;
 const rays=new Float32Array(count*6),energy=new Float32Array(N*3);
 const sin=Math.sin,cos=Math.cos;
 for(let i=0;i<count;i++){
@@ -2540,10 +2542,27 @@ rays[k]=fold ? .28+.23*a+.042*cos(4.2*a) : .14+.093*a+.021*sin(a*5);
 rays[k+1]=fold ? .31-.23*a+.17*sin(5.4*a+1)+rib : .64+.49*a+.186*sin(4.34*a-.29)+rib;
 rays[k+2]=fold ? .14*sin(3.3*a+1.48)-.124+.029*sin(7*a) : .072+.164*cos(3.2*a+.58)-.157*a+.019*sin(11*a);
 rays[k+3]=fold ? .121*cos(5.24*a)-.06*a : .079*sin(5.82*a+1)-.065*a;
-rays[k+4]=(.65+.35*cos(10*a+fold)+.10*cos(34*a))*soft((1-Math.abs(a))*24);
+if(kind===2){
+rays[k]=.34+.25*a+.073*sin(4*a);
+rays[k+1]=.05+.13*a+.104*cos(5*a)+rib;
+rays[k+2]=-.082-.23*a+.069*sin(8.63*a+.1);
+rays[k+3]=.145*sin(3.6*a-.9)+.18*a;
+}else if(kind===3){
+rays[k]=.12+.225*a+.088*sin(3.73*a+1);
+rays[k+1]=.297+.26*a+.132*sin(4.67*a)+rib;
+rays[k+2]=.19+.13*cos(4.3*a)-.17*a;
+rays[k+3]=.21*cos(2.4*a)+.041*sin(11.5*a);
+}else if(kind===4){
+rays[k]=.81+.215*a+.031*sin(6.31*a);
+rays[k+1]=.46-.36*a+.116*cos(7.7*a)+rib;
+rays[k+2]=-.067+.163*sin(5.21*a)+.036*cos(12*a);
+rays[k+3]=-.19*sin(4.28*a)-.18*a;
+}
+rays[k+4]=(.65+.35*cos(10*a+kind)+.10*cos(34*a))*soft((1-Math.abs(a))*24);
 rays[k+5]=.003+.005*cos(4.32*a)+.002*sin(9*a);
 }
 for(let x=0;x<N;x++){
+if(x>0&&x%24===0)yield;
 const u=(x+.5)/N,q=1-u,arch=4*u*q,turn=arch*(2*u-1);
 energy.fill(0);
 for(let i=0;i<rays.length;i+=6){
@@ -2559,19 +2578,20 @@ energy[p]+=w*(1-m);energy[p+3]+=w*m;
 const soften=soft(x/3)*soft((1-u)*3.1);
 for(let y=0,k=x*4;y<N;y++,k+=4*N){
 const v=(y+.5)/N,taper=soft(y/5)*soft((1-v)*7)*soften;
-const mid=fold?.268-.183*arch+.045*u:.132+.485*u+.116*arch;
+const mid=kind===2?.305-.26*u-.08*arch:kind===3?.13+.23*arch+.1*u:kind===4?.71-.16*arch:fold?.268-.183*arch+.045*u:.132+.485*u+.116*arch;
 const fan=bell((v-mid)/(.084+.35*u+.08*arch))*(.19+.44*q*q);
-const focus=bell((v-(fold?.35:.128)-.033*sin(u*9))/(.098+.198*u));
+const focus=bell((v-(kind===4?.72:fold||kind===2?.35:.128)-.033*sin(u*9))/(.098+.198*u));
 const bevel=bell((u-.024)*68)*(.17+.85*focus+.31*bell((v-.74)*19));
 const rim=bell((u-.063-.041*v*v)*33)*(.26+.56*focus);
 const sparkle=bell((v-(fold?.34:.122))*42)*bell((u-.035)*37);
-const scatter=fan+.6*focus*bell(u*5)+rim;
-const white=sparkle*3.7+bevel;
+const scatter=fan+.81*focus*bell(u*5)+rim+.26*bell((u-.106)*11)*(.36+focus);
+const white=sparkle*5.3+bevel+.43*bell((v-.042)*69)*bell((u-.31)*3.7);
 for(let h=0;h<3;h++){
-const light=energy[3*y+h]*N/count;
-const tint=fold?(h===0?1.:h===1?.81:.53):(h===0?.35:h===1?1.:.92);
-const core=light*(.104+.20*light/(4+light))*(.73+.52*q);
-const e=white+scatter*tint*.62+core*(tint*.77+.23);
+const j=3*y+h;
+const light=(energy[j]*.76+.12*((energy[j-3]||0)+(energy[j+3]||0)))*N/count;
+const tint=fold?(h===0?1.:h===1?.77:.48):kind===4?(h===0?.56:h===1?.88:1):kind===3?(h===0?.46:h===1?1:.68):(h===0?.33:h===1?1.:.92);
+const core=light*(.087+.53*light/(4+light))*(.58+.85*q);
+const e=white+scatter*tint*.88+core*(tint*.77+.23);
 px[k+h]=Math.round(255*taper*e/(.93+e*.85));
 }
 const peak=Math.max(px[k],px[k+1],px[k+2]);
@@ -2604,18 +2624,20 @@ g291=face291.getContext('2d',{alpha:true});
 face291.hidden=true;host.insertBefore(face291,canvas);
 fit291();
 }
-function ray291(img,x,y,U,V,X,Y,srcW,srcH,along,across,alpha){
+function ray291(img,x,y,U,V,X,Y,srcW,srcH,along,across,alpha,reach){
 const p=g291;
 p.setTransform(U,V,X,Y,x,y);
 p.globalAlpha=alpha;
-p.drawImage(img,along,across,srcW,srcH,.026,.018,.935,.964);
+p.drawImage(img,along,across,srcW,srcH,.018,.018,reach,.964);
 }
 function wall291(n,phase,key,fill){
 if(off291||bad291)return;
-if(optic291.length<2&&n>15+optic291.length*23){
-optic291.push(field291(optic291.length));
+if(optic291.length<5){
+if(!build291)build291=field291(optic291.length);
+const item=build291.next();
+if(item.done){optic291.push(item.value);build291=null}
 }
-if(n<=90||optic291.length<2){hide291();return}
+if(n<=90||optic291.length<5){hide291();return}
 if(!face291)make291();
 const p=g291,grid=grid291(n),sin=Math.sin,cos=Math.cos;
 const scale=cover*scale291,ox=wd291*.5-1920*scale,oy=ht291*.5-1080*scale;
@@ -2640,21 +2662,24 @@ const glint=cos(.88*l+.34*i-3*phase+.17*z);
 const pulse=sin(h+speed+.16*z+.82*lean);
 const flex=cos(h*2+phase+.66*key);
 const cluster=.5+.5*focal;
-const weight=start*(.50+.37*cluster*cluster+.21*sq(.5+.5*glint)+.10*pulse);
+const weight=start*(.59+.30*cluster*cluster+.23*sq(.5+.5*glint)+.12*pulse);
 if(k&16384){const u=a,v=b;a=c;b=d;c=u;d=v}
 if(k&32768){a=-a;b=-b}
 if(k&65536){c=-c;d=-d}
 const x0=x-.5*(a+c),y0=y-.5*(b+d);
-const warm=(k>>>19)%5===1?1:0;
-const sw=D291*(.724+.126*flex+.065*glint);
-const sh=D291*(.698+.143*pulse+.055*key);
-const deep=(.51+.46*focal)*(.068+.052*flex)*D291;
-const shift=(D291-sh)*(.37+.31*sin(phase+h+.75*fill));
-ray291(optic291[warm],x0,y0,a,b,c,d,sw,sh,deep,shift,Math.min(.98,weight*(.82+.15*pulse)));
-if(quality>.65||glint>.53){
-const ew=D291*(.695+.205*pulse),eh=D291*(.69+.16*flex);
-const sx=(D291-ew)*(.27-.24*glint),sy=(D291-eh)*(.39-.35*flex);
-ray291(optic291[1-warm],x0+a+c,y0+b+d,-c,-d,-a,-b,ew,eh,sx,sy,Math.min(.82,start*(.16+.32*sq(.5+.5*glint)+.13*cluster)));
+const lens=(k>>>19)%5;
+const sw=D291*(.91+.043*flex+.025*glint);
+const sh=D291*(.707+.141*pulse+.063*key);
+const deep=(.51+.46*focal)*(.021+.014*flex)*D291;
+const shift=(D291-sh)*(.39+.34*sin(phase+h+.75*fill));
+const reach=.96-.39*sq(.5+.5*flex)-.11*sq(.5-.5*pulse);
+ray291(optic291[lens],x0,y0,a,b,c,d,sw,sh,deep,shift,Math.min(.99,weight*(.98+.11*pulse)),reach);
+const transmission=quality>.65?1:soft((glint+.53)*1.33);
+if(transmission>.015){
+const ew=D291*(.926+.04*pulse),eh=D291*(.68+.214*flex);
+const sx=(D291-ew)*(.29-.25*glint),sy=(D291-eh)*(.43-.39*flex);
+const echo=(lens+1+((k>>>7)%4))%5;
+ray291(optic291[echo],x0+a+c,y0+b+d,-c,-d,-a,-b,ew,eh,sx,sy,Math.min(.87,start*transmission*(.34+.32*sq(.5+.5*glint)+.21*cluster)),.42+.26*(1-glint));
 }
 }
 p.setTransform(scale,0,0,scale,ox,oy);p.globalAlpha=1;
@@ -2717,8 +2742,8 @@ const a=performance.now();
 try{if(!canvas)init();paint(stamp)}
 catch(e){if(canvas)canvas.hidden=true;hide291();stamp=null;return}
 const ms=performance.now()-a;
-if(prevPaint>=0)cost=.9*cost+.1*Math.min(ms,12);
-if(cost>2.3&&quality>.65){quality=.58;fit291()}
+if(prevPaint>=0&&(off291||bad291||(face291&&warm291++>4)))cost=.9*cost+.1*Math.min(ms,12);
+if(cost>2.3&&quality>.65){quality=.58;fit291();cost=0}
 if(cost>4.8){hide291();bad291=true;cost=0}
 prevPaint=f;
 }
