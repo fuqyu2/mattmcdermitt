@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<title>Matt McDermitt — Director</title>
+<style>html{background:black;color:#ddd;font:17px system-ui}body{margin:0;display:grid;min-height:100dvh;place-items:center}a{color:inherit}</style>
+<body>
+<script>
+(async () => {
+  'use strict';
+  // Only this repository's main branch. A link cannot supply a host, ref or filename.
+  const repo = 'fuqyu2/mattmcdermitt';
+  const root = 'https://raw.githubusercontent.com/' + repo + '/refs/heads/main/preview/';
+  const valid = s => /^[1-9]\d{2,5}$/.test(s) && +s >= 297;
+  const params = new URLSearchParams(location.search);
+  const pin = params.get('b');
+  const key = 'mcd.latestBuild';
+  let last = 297;
+  try {
+    const saved = localStorage.getItem(key);
+    if (valid(saved)) last = +saved;
+  } catch {}
+  function remember(n) {
+    if (n > last) try { localStorage.setItem(key, String(n)); } catch {}
+  }
+  async function get(url, ms, method = 'GET') {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), ms);
+    try {
+      const r = await fetch(url, {method, signal:abort.signal, credentials:'omit', redirect:'error'});
+      if (!r.ok) throw Error(String(r.status));
+      return method === 'HEAD' ? '' : await r.text();
+    } finally { clearTimeout(timer); }
+  }
+  async function latest() {
+    try {
+      const url = 'https://api.github.com/repos/' + repo + '/contents/preview?ref=main&v=' + Date.now();
+      const entries = JSON.parse(await get(url, 3200));
+      const numbers = entries.filter(e => e.type === 'dir' && valid(e.name)).map(e => +e.name);
+      if (numbers.length) return Math.max(...numbers, last);
+    } catch {}
+    // If the public directory API is unavailable, check the next sequential release.
+    let n = last;
+    for (let i = 0; i < 4; i++) {
+      try { await get(root + (n + 1) + '/index.html?v=' + Date.now(), 1800, 'HEAD'); n++; }
+      catch { break; }
+    }
+    return n;
+  }
+  // Preserve the player's own scheduling. Only fetch Work when the page asks for it.
+  async function loadWork(script, src, fallback) {
+    try {
+      const response = await fetch(src, {credentials:'omit', redirect:'error'});
+      if (!response.ok) throw Error(String(response.status));
+      const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], {type:'text/javascript'}));
+      const release = () => URL.revokeObjectURL(url);
+      script.addEventListener('load', release, {once:true});
+      script.addEventListener('error', release, {once:true});
+      script.src = url;
+    } catch { script.src = fallback; }
+    document.head.append(script);
+  }
+  const n = valid(pin) ? +pin : await latest();
+  const direct = new URL('../' + n + '/', location.href);
+  params.delete('b');
+  direct.search = params.toString();
+  direct.hash = location.hash;
+  const folder = root + n + '/';
+  try {
+    let html;
+    try { html = await get(folder + 'index.html', 7000); }
+    catch { html = await get(folder + 'index.html?v=' + Date.now(), 4500); }
+    const marker = "script.src=device+'-work.js';";
+    const append = 'document.head.append(script);';
+    if (!html.startsWith('<!doctype html>') || !html.includes('CODEX ' + n + ' |') ||
+        html.split(marker).length !== 2 || html.split(append).length !== 2) throw Error('Use numbered page');
+    // The live directory and numbered previews are siblings. Media URLs stay unchanged.
+    html = html.replace(marker, '')
+      .replace(append, () => '(' + loadWork.toString() + ')(script,"' + folder +
+        '"+device+"-work.js","../' + n + '/"+device+"-work.js");')
+      .replace('<html lang="en">', '<html lang="en" data-preview="' + n + '">');
+    remember(n);
+    document.open();
+    document.write(html);
+    document.close();
+  } catch {
+    location.replace(direct.href);
+  }
+})();
+</script>
