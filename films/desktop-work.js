@@ -4644,6 +4644,7 @@ let fx=0;
 for(const c of C.cubes){if(!c||!c.X||!c.hx||c.hide75||!(c.h>0))continue;const k=m59Scr(c.X[0],c.X[1],c.X[2]+c.h)[2];if(!(k>0))continue;
 fx=Math.max(fx,2*c.h*CAM.kx*k/Math.max(1,W),2*c.h*(CAM.ky||CAM.kx)*k/Math.max(1,H));}
 if(fx>1e-3)ZM192.hi=Math.max(1,Math.min(8,S74.z*ZM192.fill/fx));}catch(e){}return ZM192.hi;}
+const pull304=4.5;
 let reveal284=false,elapsed284=0,stamp284=0;
 function cancel284(){reveal284=false}
 for(const name of ['pointerdown','touchstart','wheel','keydown','popstate'])
@@ -4655,9 +4656,8 @@ function frame284(hi){
   const t=elapsed284;
   const F=Math.max(H*.9,CAM.D*CAM.kx),w=Math.min(.81*H,.61*W);
   const close=w/(1+w*(C75.rk+.5)/F)*C132.pitch/(.767*WLL.pp);
-  const u=Math.min(1,t/1.68);
-  const pull=(1-u)**4*(1+2.8*u);
-  const age=Math.max(0,t-1.68);
+  const pull=1-m59E(t/pull304);
+  const age=Math.max(0,t-pull304);
   const phase=Math.sin(Math.PI*(age%11)/11);
   const offset=age<5.5 ? .30*phase*phase : .15+(age<11 ? .15 : .10)*phase*phase;
   S74.z=S74.zT=1+(Math.max(hi,close)-1)*pull+offset;
@@ -8214,7 +8214,7 @@ function ml138G(){const n=C74.n;
 if(WLL.on){const p=WLL.p,f=.5;return{p,f,T:f*p,vp:C136.travel/C132.pitch*p/3,n,tg:f*p*n/2,D:.5,S:C75.S,dir:1};}
 const p=2*Math.PI/C75.S,per=2*Math.PI/C74.per;return{p,f:per/p,T:per,vp:.115*C138.down,n,tg:per*n/2,D:1,S:C75.S};}
 function ml138Om(){return 2*Math.PI/turnTime207();}
-function ml138Steady(dt,now,X,S,C){if(reveal284)dt*=m59E(elapsed284/1.3);dt=Math.min(dt,.1);const G=ml138G();
+function ml138Steady(dt,now,X,S,C){if(reveal284)dt*=m59E((elapsed284-pull304)/1.3);dt=Math.min(dt,.1);const G=ml138G();
 if(!S.act||now-S.last>.25){if(S138.land!==C.t0){S138.land=C.t0;if(X.vY<0)X.vY=0;S144.go=now;S144.v0=[X.vphi||0,X.vY||0];S144.n++;}S.w=X.vphi||0;}
 S.act=1;S.last=now;S.g=1;S.th+=Math.PI/C131.half*dt;if(S.th>200*Math.PI)S.th-=200*Math.PI;
 const vp=G.vp,vy=vp/G.T,e=1-Math.exp(-dt/C138.ease);
@@ -8271,7 +8271,7 @@ if(i===S75.hold&&!c.ro138){c.ro138=2;c.ry138=2*q;c.nm138=[1,1,1,1];}
 c.rho=c.rw=c.rFrom=c.rAt=c.sp136=c.sv136=0;
 }
 const lead=.44;
-if(!KM.reduced&&dt>0){
+if(!KM.reduced&&dt>0&&(!reveal284||elapsed284>=pull304)){
 const a=clock.age,b=a+dt;
 const integral=t=>{if(t>=lead)return t-.5*lead;const x=t/lead;return lead*x*x*x*(1-.5*x);};
 clock.phase+=(a>=lead?dt:integral(b)-integral(a))/turnTime207();clock.age=b;
@@ -14791,8 +14791,8 @@ if(Number.isInteger(selected288)){
 if(!firstCut){
   firstCut=now;
   if(reveal284){
-    stamp284=now;
-    elapsed284=1.68*m59E((home.current.currentTime-1.25)/5.9);
+    stamp284=0;
+    elapsed284=0;
   }
 }
 if(window.entry288){
